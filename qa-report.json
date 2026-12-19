@@ -48,7 +48,7 @@
     {
       "name": "movement: W walks forward",
       "ok": true,
-      "detail": "z 2.60 -> -0.92"
+      "detail": "z 2.60 -> -0.24"
     },
     {
       "name": "collision: left wall stops player",
@@ -58,7 +58,7 @@
     {
       "name": "movement: shift run is faster",
       "ok": true,
-      "detail": "moved 5.32m in 1.0s"
+      "detail": "moved 5.04m in 1.0s"
     },
     {
       "name": "debug facade present",
@@ -534,7 +534,7 @@
   "consoleErrors": [],
   "pageErrors": [],
   "renderInfo": {
-    "frame": 36,
+    "frame": 41,
     "calls": 46,
     "triangles": 4608,
     "points": 0,
