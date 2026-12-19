@@ -7,6 +7,14 @@
 - **الأصول:** جميع المجسمات والخامات والأصوات مولّدة محلياً داخل الكود (بدون أي اتصال بالإنترنت وقت اللعب). التفاصيل في `docs/ASSET_CREDITS.md`.
 - **المتصفحات:** Chrome / Edge (يتطلب WebGL).
 
+## 🌐 اللعب أونلاين
+
+اللعبة منشورة على GitHub Pages: **https://d7laoez.github.io/iraqi-supermarket-simulator/**
+
+المستودع: https://github.com/D7laoez/iraqi-supermarket-simulator (الفرع `master` = الكود، الفرع `gh-pages` = نسخة الإنتاج المبنية من `dist/`).
+
+لنشر تحديث: `npm run build` ثم ادفع محتوى `dist/` إلى فرع `gh-pages`.
+
 ---
 
 ## التشغيل السريع (أمر واحد)
