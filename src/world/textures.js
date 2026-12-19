@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PRODUCT_MAP } from '../data/products.js';
+import { PRODUCTS, PRODUCT_MAP } from '../data/products.js';
 import { CONFIG } from '../core/config.js';
 
 const cache = new Map();
@@ -203,6 +203,119 @@ export function binLabelTexture(pid) {
 
 export function posterTexture(key, title, sub, bg = '#0f5132', fg = '#ffffff') {
   return textTexture(key, title, { w: 256, h: 320, bg, fg, size: 40, sub, border: 'rgba(255,255,255,0.25)' });
+}
+
+// One atlas with all 40 storage-bin labels (8 cols x 5 rows, cell 128x64).
+// Merged label planes sample their cell -> all 40 labels in ONE draw call.
+export function binAtlas() {
+  const key = 'binatlas';
+  if (cache.has(key)) return cache.get(key);
+  const cols = 8, rows = 5, cw = 128, ch = 64;
+  const c = canvas(cols * cw, rows * ch);
+  const x = c.getContext('2d');
+  PRODUCTS.forEach((p, i) => {
+    const ox = (i % cols) * cw;
+    const oy = Math.floor(i / cols) * ch;
+    x.fillStyle = '#f5f1e6';
+    x.fillRect(ox, oy, cw, ch);
+    x.fillStyle = p.color;
+    x.fillRect(ox, oy, 12, ch);
+    x.fillStyle = '#1c1c1c';
+    x.font = 'bold 17px Cairo, sans-serif';
+    x.direction = 'rtl';
+    x.textAlign = 'right';
+    x.textBaseline = 'middle';
+    x.fillText(p.name.slice(0, 16), ox + 122, oy + 24, 104);
+    x.font = '20px sans-serif';
+    x.textAlign = 'left';
+    x.fillText(p.icon, ox + 16, oy + 32);
+    x.font = 'bold 12px Cairo, sans-serif';
+    x.fillStyle = '#555';
+    x.fillText(CONFIG.CATEGORY_NAMES[p.cat], ox + 122, oy + 48, 100);
+    x.strokeStyle = 'rgba(0,0,0,0.25)';
+    x.lineWidth = 2;
+    x.strokeRect(ox + 1, oy + 1, cw - 2, ch - 2);
+  });
+  const t = toTexture(c, key, { aniso: 2 });
+  const atlas = { texture: t, cols, rows, cw, ch };
+  cache.set(key, atlas);
+  return atlas;
+}
+
+// UV rect [u0,v0,u1,v1] for bin index i inside the atlas texture.
+export function binCellUV(i, atlas) {
+  const col = i % atlas.cols;
+  const row = Math.floor(i / atlas.cols);
+  const W = atlas.cols * atlas.cw;
+  const H = atlas.rows * atlas.ch;
+  const u0 = (col * atlas.cw) / W;
+  const u1 = ((col + 1) * atlas.cw) / W;
+  const v1 = 1 - (row * atlas.ch) / H;
+  const v0 = 1 - ((row + 1) * atlas.ch) / H;
+  return [u0, v0, u1, v1];
+}
+
+// Roller shutter slats for neighbouring closed shops.
+export function shutterTexture() {
+  const key = 'shutter';
+  if (cache.has(key)) return cache.get(key);
+  const c = canvas(64, 64);
+  const x = c.getContext('2d');
+  x.fillStyle = '#9aa3ab';
+  x.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 64; y += 8) {
+    x.fillStyle = 'rgba(0,0,0,0.28)';
+    x.fillRect(0, y, 64, 2);
+    x.fillStyle = 'rgba(255,255,255,0.16)';
+    x.fillRect(0, y + 2, 64, 2);
+  }
+  const t = toTexture(c, key, { repeat: [2, 4] });
+  return t;
+}
+
+// Striped shop awning fabric.
+export function awningTexture() {
+  const key = 'awning';
+  if (cache.has(key)) return cache.get(key);
+  const c = canvas(64, 64);
+  const x = c.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    x.fillStyle = i % 2 ? '#f4efe4' : '#b32d2d';
+    x.fillRect(i * 8, 0, 8, 64);
+  }
+  return toTexture(c, key, { repeat: [4, 1] });
+}
+
+// Hanging open/closed sign for the entrance glass door.
+export function openSignTexture(open) {
+  const key = `opensign:${open ? 'open' : 'closed'}`;
+  if (cache.has(key)) return cache.get(key);
+  return textTexture(key, open ? 'مفتوح' : 'مغلق', {
+    w: 256, h: 128, bg: open ? '#0f7a3c' : '#8c1c1c', fg: '#ffffff', size: 52, sub: open ? 'أهلاً بكم' : 'نعتذر، مغلق', border: 'rgba(255,255,255,0.35)'
+  });
+}
+
+// Round speed-limit road sign "40".
+export function speedSignTexture() {
+  const key = 'speed40';
+  if (cache.has(key)) return cache.get(key);
+  const c = canvas(128, 128);
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 128, 128);
+  x.fillStyle = '#c62828';
+  x.beginPath();
+  x.arc(64, 64, 62, 0, Math.PI * 2);
+  x.fill();
+  x.fillStyle = '#ffffff';
+  x.beginPath();
+  x.arc(64, 64, 46, 0, Math.PI * 2);
+  x.fill();
+  x.fillStyle = '#111';
+  x.font = 'bold 50px sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('40', 64, 68);
+  return toTexture(c, key);
 }
 
 export function getCachedTexture(key) {

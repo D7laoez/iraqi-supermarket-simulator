@@ -13,7 +13,7 @@
     {
       "name": "prod: hashed JS bundle referenced",
       "ok": true,
-      "detail": "http://127.0.0.1:4173/assets/index-CU6qIx8u.js"
+      "detail": "https://d7laoez.github.io/iraqi-supermarket-simulator/assets/index-aB0bmeOf.js"
     },
     {
       "name": "prod: no page errors at boot",
@@ -23,17 +23,17 @@
     {
       "name": "prod: new game starts",
       "ok": true,
-      "detail": "{\"mode\":\"playing\",\"bal\":500000,\"calls\":317,\"tris\":3462,\"colliders\":33,\"interactables\":48,\"shelves\":4}"
+      "detail": "{\"mode\":\"playing\",\"bal\":500000,\"calls\":118,\"tris\":7930,\"colliders\":43,\"interactables\":10,\"shelves\":4}"
     },
     {
-      "name": "prod: interactables wired (>= 45)",
+      "name": "prod: interactables wired (bins atlas + 2 doors + register + pc + panels + 4 shelves)",
       "ok": true,
-      "detail": "interactables 48"
+      "detail": "interactables 10"
     },
     {
       "name": "prod: no geometry/shelf leak across new games",
       "ok": true,
-      "detail": "[{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4},{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4},{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4}]"
+      "detail": "[{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4},{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4},{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4}]"
     },
     {
       "name": "prod: interaction works (E toggles door)",
@@ -58,31 +58,31 @@
   ],
   "mem": [
     {
-      "geo": 140,
-      "tex": 61,
-      "children": 156,
+      "geo": 88,
+      "tex": 27,
+      "children": 92,
       "shelves": 4
     },
     {
-      "geo": 140,
-      "tex": 61,
-      "children": 156,
+      "geo": 88,
+      "tex": 27,
+      "children": 92,
       "shelves": 4
     },
     {
-      "geo": 140,
-      "tex": 61,
-      "children": 156,
+      "geo": 88,
+      "tex": 27,
+      "children": 92,
       "shelves": 4
     }
   ],
   "stats": {
     "mode": "playing",
     "bal": 500000,
-    "calls": 317,
-    "tris": 3462,
-    "colliders": 33,
-    "interactables": 48,
+    "calls": 118,
+    "tris": 7930,
+    "colliders": 43,
+    "interactables": 10,
     "shelves": 4
   }
 }

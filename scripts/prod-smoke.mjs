@@ -54,8 +54,8 @@ const st = await page.evaluate(() => {
   return { mode: g.mode, bal: g.economy.balance, calls: g.engine.renderer.info.render.calls, tris: g.engine.renderer.info.render.triangles, colliders: g.world.colliders.boxes.length, interactables: g.world.interactables.length, shelves: g.world.shelves.list().length };
 });
 expect('prod: new game starts', st.mode === 'playing' && st.bal === 500000, JSON.stringify(st));
-expect('prod: interactables wired (>= 45)', st.interactables >= 45, `interactables ${st.interactables}`);
-console.log('render stats (high/medium default):', JSON.stringify({ calls: st.calls, tris: st.tris }));
+expect('prod: interactables wired (bins atlas + 2 doors + register + pc + panels + 4 shelves)', st.interactables === 10, `interactables ${st.interactables}`);
+console.log('render stats (medium default, 1280x720 spawn):', JSON.stringify({ calls: st.calls, tris: st.tris }));
 
 // repeated new-game memory plateau check
 const mem = [];

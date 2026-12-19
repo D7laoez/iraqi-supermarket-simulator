@@ -66,7 +66,7 @@ export class Cashier {
     if (!s || !this.allScanned()) return null;
     const total = s.total;
     this.economy.addRevenue(total, 'sales');
-    this.economy.recordSale(total, s.scannedCount);
+    this.economy.recordSale(total, s.scannedCount, s.lines.map((l) => ({ pid: l.pid, qty: l.qty })));
     const result = { total, customer: s.customer, customerName: s.customerName, items: s.scannedCount };
     this.session = null;
     this.bus.emit('sale', { customerName: result.customerName, total, items: result.items });
@@ -117,7 +117,7 @@ export class Cashier {
       this.autoActive = null;
       this.autoTimer = 0;
       this.economy.addRevenue(total, 'sales');
-      this.economy.recordSale(total, count);
+      this.economy.recordSale(total, count, front.cart.map((c) => ({ pid: c.pid, qty: 1 })));
       this.bus.emit('sale', { customerName: name, total, items: count, auto: true });
       this.bus.emit('cashier:paid', { total, auto: true });
       manager.onPaid(front);

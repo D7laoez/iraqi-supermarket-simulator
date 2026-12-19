@@ -18,6 +18,8 @@ import { Cashier } from '../cashier/Cashier.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { SaveSystem } from '../save/SaveSystem.js';
 import { UIManager } from '../ui/UIManager.js';
+import { StaffNpc } from '../customers/StaffNpc.js';
+import { staffLook } from '../customers/avatar.js';
 import { PRODUCTS, PRODUCT_MAP } from '../data/products.js';
 
 const SETTINGS_KEY = 'iraqi_supermarket_settings_v1';
@@ -59,6 +61,13 @@ export class Game {
     });
     this.cashier = new Cashier(this.bus, this.economy, this.inventory, this.upgrades);
 
+    // Visual staff NPCs (toggled by the worker / cashier upgrades)
+    this.workerNpc = new StaffNpc(this.world, staffLook('worker'), [
+      { x: -1.4, z: -13.8 }, { x: 0, z: -11.6 }, { x: 0, z: -7.4 }, { x: -4.1, z: -7.4 },
+      { x: -4.1, z: -4.3 }, { x: 0, z: -4.3 }
+    ], { speed: 1.05, pauseAt: 1.3 });
+    this.cashierNpc = new StaffNpc(this.world, staffLook('cashier'), [{ x: 3.3, z: -3.0 }], { static: true, yaw: 0.18 });
+
     this.mode = 'boot'; // boot | menu | playing | panel | paused | report
     this.panelReturnMode = 'playing';
     this.lastReport = null;
@@ -67,6 +76,11 @@ export class Game {
     this.autosaveTimer = 0;
     this.acc = 0;
     this.lastTime = performance.now();
+    this.lastRenderTime = 0;
+    this.shadowTimer = 0;
+    this._ftAvg = 16;
+    this._perfTimer = 0;
+    this._outdoorMix = -1;
     this.hadLock = false;
     this.settingSaveTimer = null;
     this._lastLightHour = this.dayCycle.hour;
@@ -115,10 +129,17 @@ export class Game {
     document.addEventListener('pointerlockerror', () => {
       this.input.fallbackLook = true;
     });
+    // Pause audio processing while the tab is hidden (saves CPU/battery)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.audio.suspend();
+      else if (this.audio.ctx) this.audio.resume();
+    });
 
     this.bus.on('toast', (p) => this.ui.toast(p.msg, p.type || 'ok'));
     this.bus.on('footstep', (p) => this.audio.play('step', p));
     this.bus.on('door:changed', (open) => this.audio.play('door', { open }));
+    this.bus.on('bdoor:changed', (open) => this.audio.play('door', { open }));
+    this.bus.on('customer:enter', () => this.audio.play('chime'));
     this.bus.on('day:closing', () => this.endDay());
     this.bus.on('cart:changed', () => {
       if (this.ui.activePanel === 'suppliers') this.ui.renderPanel(true);
@@ -155,6 +176,8 @@ export class Game {
       setQuality: (q) => this.setQuality(q),
       toggleShadows: () => this.toggleShadows(),
       toggleMute: () => this.toggleMute(),
+      setFps: (v) => this.setFps(v),
+      toggleAutoRes: () => this.toggleAutoRes(),
       setSensitivity: (v) => this.setSensitivity(v),
       setVolume: (v) => this.setVolume(v),
       buyUpgrade: (id) => this.buyUpgrade(id),
@@ -184,7 +207,8 @@ export class Game {
       closeDay: () => this.requestCloseDay(),
       pc: () => this.openPanel('suppliers'),
       delivery: (box) => this.onDeliveryInteract(box),
-      door: () => this.world.toggleDoor()
+      door: () => this.world.toggleDoor(),
+      bdoor: () => this.world.toggleBackDoor()
     };
   }
 
@@ -217,6 +241,27 @@ export class Game {
     this.player.sensitivity = Number(this.settings.sensitivity) || 1;
     this.audio.setVolume(Number(this.settings.volume));
     this.audio.setMuted(!!this.settings.muted);
+    if (!this.settings.autoRes) this.engine.setRenderScale(1);
+    if (!Number.isFinite(Number(this.settings.fpsCap))) this.settings.fpsCap = 60;
+  }
+
+  setFps(v) {
+    this.settings.fpsCap = [0, 30, 60].includes(v) ? v : 60;
+    if (this.ui.activePanel === 'settings') this.ui.renderPanel();
+    this.saveSettings();
+  }
+
+  toggleAutoRes() {
+    this.settings.autoRes = !this.settings.autoRes;
+    if (!this.settings.autoRes) this.engine.setRenderScale(1);
+    this._perfTimer = 0;
+    if (this.ui.activePanel === 'settings') this.ui.renderPanel();
+    this.saveSettings();
+  }
+
+  syncStaffNpcs() {
+    this.workerNpc?.setVisible(this.upgrades.has('worker'));
+    this.cashierNpc?.setVisible(this.upgrades.has('cashier'));
   }
 
   setQuality(q) {
@@ -407,11 +452,13 @@ export class Game {
     this.suppliers.reset();
     this.lastReport = null;
     this.world.setDoor(true);
+    this.world.setBackDoor(false);
     this.world.refreshProducts();
+    this.syncStaffNpcs();
     const h = this.dayCycle.hour;
     this.world.setTime(h);
     this._lastLightHour = h;
-    this.player.reset(0, 2.6, 0, 0);
+    this.player.reset(0, 5.4, 0, 0.02);
 
     this.workerTimer = 2.5;
     this.autosaveTimer = 0;
@@ -462,7 +509,12 @@ export class Game {
     this.player.reset(Number.isFinite(p.x) ? p.x : 0, Number.isFinite(p.z) ? p.z : 2.6, Number.isFinite(p.yaw) ? p.yaw : 0, Number.isFinite(p.pitch) ? p.pitch : 0);
     if (data.stats?.customers) this.customers.stats = { ...this.customers.stats, ...data.stats.customers };
     this.lastReport = data.lastReport || null;
+    if (data.doors) {
+      this.world.setDoor(data.doors.entrance !== false);
+      this.world.setBackDoor(!!data.doors.back);
+    }
     this.applySettings();
+    this.syncStaffNpcs();
     this.world.refreshProducts();
   }
 
@@ -496,6 +548,7 @@ export class Game {
       player: { x: this.player.pos.x, z: this.player.pos.z, yaw: this.player.yaw, pitch: this.player.pitch },
       stats: { customers: this.customers.snapshotStats() },
       lastReport: this.lastReport,
+      doors: { entrance: this.world.doorOpen, back: this.world.backDoorOpen },
       settings: { ...this.settings }
     };
   }
@@ -751,6 +804,7 @@ export class Game {
       return;
     }
     this.world.applyUpgrades(this.upgrades.owned);
+    this.syncStaffNpcs();
     this.audio.play('chime');
     this.ui.toast(`🛠️ تم شراء: ${res.def.name}`, 'gold');
     if (id === 'worker') this.workerTimer = 1.0;
@@ -832,11 +886,18 @@ export class Game {
   // ---------------------------------------------------------------- loop
   frame(now) {
     requestAnimationFrame(this._raf);
-    const raw = (now - this.lastTime) / 1000;
+    // Optional FPS cap: skip whole frames (less CPU/GPU/battery, cooler machine)
+    const cap = Number(this.settings.fpsCap ?? 60);
+    const minInterval = cap > 0 ? 1000 / cap : 0;
+    const sinceRender = now - this.lastRenderTime;
+    if (minInterval && sinceRender < minInterval - 2) return;
+    this.lastRenderTime = minInterval ? now - Math.max(0, sinceRender - minInterval) : now;
+    const rawMs = now - this.lastTime;
     this.lastTime = now;
     // Cap dt so a stall never spirals; slow machines get catch-up steps (up to 0.24s per frame)
-    const dt = Math.min(Math.max(raw, 0), 0.24);
+    const dt = Math.min(Math.max(rawMs / 1000, 0), 0.24);
     if (this.mode === 'playing') {
+      this.adaptQuality(rawMs, cap);
       this.acc = Math.min(this.acc + dt, 0.24);
       const STEP = 1 / 60;
       let guard = 0;
@@ -853,7 +914,32 @@ export class Game {
     } else if (this.mode === 'report' || this.mode === 'panel' || this.mode === 'paused') {
       this.world.update(dt);
     }
+    // On-demand shadow map: refresh ~3×/s or immediately when the world marks itself dirty
+    if (this.engine.renderer.shadowMap.enabled) {
+      this.shadowTimer += dt;
+      if (this.world.shadowsDirty || this.shadowTimer >= 0.35) {
+        this.engine.renderer.shadowMap.needsUpdate = true;
+        this.world.shadowsDirty = false;
+        this.shadowTimer = 0;
+      }
+    }
     this.engine.render();
+  }
+
+  // Adaptive resolution guard: if the frame rate stays low, lower the render scale in
+  // steps (0.6 .. 1.0); raise it back slowly when the machine keeps up.
+  adaptQuality(rawMs, cap) {
+    if (!this.settings.autoRes) return;
+    if (cap > 0 && cap < 50) return; // 30-fps cap is low by design, not by load
+    const ms = Math.min(rawMs, 250);
+    this._ftAvg = this._ftAvg * 0.92 + ms * 0.08;
+    this._perfTimer += ms;
+    if (this._perfTimer < 2000) return;
+    this._perfTimer = 0;
+    const fps = 1000 / Math.max(1, this._ftAvg);
+    const scale = this.engine.renderScale;
+    if (fps < 46 && scale > 0.6) this.engine.setRenderScale(Math.max(0.6, scale - 0.1));
+    else if (fps > 57 && scale < 1) this.engine.setRenderScale(Math.min(1, scale + 0.05));
   }
 
   updateMenuCamera(now) {
@@ -878,6 +964,14 @@ export class Game {
     this.customers.update(dt, this.dayCycle);
     this.cashier.updateAuto(dt, this.customers);
     this.updateWorker(dt);
+    this.workerNpc.update(dt);
+    this.cashierNpc.update(dt);
+    // Street ambience grows as the player walks out onto the pavement / road
+    const outT = Math.max(0, Math.min(1, (this.player.pos.z - 0.4) / 4));
+    if (Math.abs(outT - this._outdoorMix) > 0.06) {
+      this._outdoorMix = outT;
+      this.audio.setOutdoorMix(outT);
+    }
 
     const res = this.interaction.update(this.world.interactables);
     this.promptInfo = res;
@@ -942,15 +1036,14 @@ export class Game {
   debugAimBin(pid) {
     const bin = this.world.storageBins.get(pid);
     if (!bin) return null;
-    const m = bin.mesh;
-    const rot = m.rotation.y;
+    const rot = bin.rotY || 0;
     const fx = Math.sin(rot);
     const fz = Math.cos(rot);
-    const px = m.position.x + fx * 1.1;
-    const pz = m.position.z + fz * 1.1;
+    const px = bin.x + fx * 1.1;
+    const pz = bin.z + fz * 1.1;
     this.player.reset(px, pz, 0, 0);
-    this.aimAt(m.position.x, m.position.y, m.position.z);
-    return { pid, binPos: m.position.clone(), stand: { x: px, z: pz } };
+    this.aimAt(bin.x, bin.y, bin.z);
+    return { pid, stand: { x: px, z: pz } };
   }
 
   buildDebug() {
@@ -994,7 +1087,7 @@ export class Game {
         const inStock = g.customers.shelvesInStock();
         const pool = PRODUCTS.filter((p) => cats.includes(p.cat) && inStock.has(p.id));
         const list = opts.list || (pool.length ? [{ pid: pool[0].id }] : null);
-        return g.customers.spawn({ list, budget: opts.budget ?? 50000, name: opts.name });
+        return g.customers.spawn({ list, budget: opts.budget ?? 50000, name: opts.name, type: opts.type, look: opts.look });
       },
       prompt() {
         return g.promptInfo.label || '';
@@ -1016,6 +1109,11 @@ export class Game {
           queue: g.customers.queue.length,
           session: g.cashier.session ? { total: g.cashier.session.total, scanIdx: g.cashier.session.scanIdx, lines: g.cashier.session.lines.length } : null,
           deliveries: g.world.deliveryBoxes.length,
+          doors: { entrance: g.world.doorOpen, back: g.world.backDoorOpen },
+          staff: { worker: g.workerNpc.group.visible, cashier: g.cashierNpc.group.visible },
+          traffic: g.world.traffic.length,
+          parkedCars: 4,
+          renderScale: g.engine.renderScale,
           calls: g.engine.renderer.info.render.calls,
           tris: g.engine.renderer.info.render.triangles
         };

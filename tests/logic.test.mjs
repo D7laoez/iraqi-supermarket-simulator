@@ -88,6 +88,24 @@ test('economy: endDay applies fixed costs, repays 20% debt, records history and 
   assert.equal(eco.today.expenses, 0);
 });
 
+test('economy: sale lines feed best-seller tracking and survive snapshot/restore', () => {
+  const eco = new Economy({ emit() {} });
+  eco.recordSale(1000, 3, [{ pid: 'water', qty: 2 }, { pid: 'cola', qty: 1 }]);
+  eco.recordSale(750, 1, [{ pid: 'cola', qty: 1 }]);
+  assert.equal(eco.today.productSold.water, 2);
+  assert.equal(eco.today.productSold.cola, 2);
+  const top = eco.topProducts(eco.totals.productSold, 3);
+  assert.equal(top.length, 2);
+  assert.equal(top[0].qty, 2);
+  const snap = eco.snapshot();
+  const eco2 = new Economy({ emit() {} });
+  eco2.restore(snap);
+  assert.equal(eco2.today.productSold.water, 2);
+  assert.equal(eco2.totals.productSold.cola, 2);
+  eco2.endDay(1, { rent: 0, electricity: 0, salaries: 0 });
+  assert.deepEqual(eco2.today.productSold, {});
+});
+
 test('inventory: storage cap, removal and snapshots', () => {
   const inv = new Inventory(null);
   inv.seedStartingStock();

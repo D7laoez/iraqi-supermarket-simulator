@@ -136,7 +136,8 @@ export class AudioManager {
     void opts;
   }
 
-  // Continuous supermarket ambience: fridge hum + air-conditioning noise. Started by the game.
+  // Continuous supermarket ambience: fridge hum + air-conditioning + street traffic.
+  // `setOutdoorMix(0..1)` crossfades interior hum against road noise (player on sidewalk/road).
   startAmbient() {
     if (!this.ctx || this.ambientNodes) return;
     const t = this.ctx.currentTime;
@@ -144,6 +145,11 @@ export class AudioManager {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.05, t + 1.5);
     g.connect(this.master);
+
+    // --- interior: fridge hum + air-conditioning noise
+    const humGain = this.ctx.createGain();
+    humGain.gain.value = 0.55;
+    humGain.connect(g);
     const o1 = this.ctx.createOscillator();
     o1.type = 'sine';
     o1.frequency.value = 60;
@@ -152,8 +158,8 @@ export class AudioManager {
     o2.frequency.value = 120;
     const g2 = this.ctx.createGain();
     g2.gain.value = 0.35;
-    o1.connect(g);
-    o2.connect(g2).connect(g);
+    o1.connect(humGain);
+    o2.connect(g2).connect(humGain);
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuf;
     src.loop = true;
@@ -162,20 +168,64 @@ export class AudioManager {
     lp.frequency.value = 420;
     const ng = this.ctx.createGain();
     ng.gain.value = 0.35;
-    src.connect(lp).connect(ng).connect(g);
+    src.connect(lp).connect(ng).connect(humGain);
     o1.start();
     o2.start();
     src.start();
-    this.ambientNodes = { g, o1, o2, src };
+
+    // --- street: band-passed noise with a slow swell (passing cars)
+    const trafficGain = this.ctx.createGain();
+    trafficGain.gain.value = 0.02;
+    trafficGain.connect(g);
+    const src2 = this.ctx.createBufferSource();
+    src2.buffer = this.noiseBuf;
+    src2.loop = true;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 360;
+    bp.Q.value = 0.6;
+    src2.connect(bp).connect(trafficGain);
+    src2.start();
+    const lfo = this.ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.14;
+    const lfoGain = this.ctx.createGain();
+    lfoGain.gain.value = 110;
+    lfo.connect(lfoGain).connect(bp.frequency);
+    lfo.start();
+
+    this._outdoor = 0;
+    this.ambientNodes = { g, o1, o2, src, src2, lfo, humGain, trafficGain };
+  }
+
+  setOutdoorMix(t) {
+    if (!this.ambientNodes || !this.ctx) return;
+    const v = Math.max(0, Math.min(1, t));
+    if (Math.abs(v - (this._outdoor ?? 0)) < 0.05) return;
+    this._outdoor = v;
+    const now = this.ctx.currentTime;
+    this.ambientNodes.humGain.gain.setTargetAtTime(0.55 * (1 - 0.65 * v), now, 0.4);
+    this.ambientNodes.trafficGain.gain.setTargetAtTime(0.02 + 0.55 * v * v, now, 0.4);
+  }
+
+  suspend() {
+    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   }
 
   stopAmbient() {
     if (!this.ambientNodes) return;
     try {
-      this.ambientNodes.o1.stop();
-      this.ambientNodes.o2.stop();
-      this.ambientNodes.src.stop();
-      this.ambientNodes.g.disconnect();
+      const n = this.ambientNodes;
+      n.o1.stop();
+      n.o2.stop();
+      n.src.stop();
+      n.src2.stop();
+      n.lfo.stop();
+      n.g.disconnect();
     } catch {
       /* already stopped */
     }

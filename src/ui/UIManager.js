@@ -207,6 +207,12 @@ export class UIManager {
       case 'toggle-mute':
         this.actions.toggleMute?.();
         break;
+      case 'set-fps':
+        this.actions.setFps?.(parseInt(d.v, 10) || 0);
+        break;
+      case 'toggle-autores':
+        this.actions.toggleAutoRes?.();
+        break;
       case 'upgrade-buy':
         this.actions.buyUpgrade?.(d.id);
         break;
@@ -324,46 +330,57 @@ export class UIManager {
   }
 
   // ---------------------------------------------------------------- HUD
+  // DOM writes only when a displayed value actually changed (strings cached).
   updateHud(data) {
     const h = this._hud;
-    h.money.textContent = fmt(data.money);
-    h.moneyChip.classList.toggle('debt', data.debt > 0);
-    if (data.debt > 0) {
-      h.debtChip.classList.remove('hidden');
-      h.debt.textContent = fmt(data.debt);
-    } else {
-      h.debtChip.classList.add('hidden');
+    const c = this._hudCache || (this._hudCache = {});
+    if (c.money !== data.money) {
+      c.money = data.money;
+      h.money.textContent = fmt(data.money);
+      h.moneyChip.classList.toggle('debt', data.debt > 0);
     }
-    h.day.textContent = `اليوم ${data.day}`;
-    h.time.textContent = data.time;
-    const open = data.phase === 'open';
-    h.phase.textContent = open ? 'المتجر مفتوح' : 'المتجر مغلق';
-    h.phaseDot.classList.toggle('closed', !open);
-
-    if (data.queue > 0) {
-      h.queueChip.classList.remove('hidden');
-      h.queueText.textContent = `${data.queue} في الانتظار`;
-    } else {
-      h.queueChip.classList.add('hidden');
+    if (c.debt !== data.debt) {
+      c.debt = data.debt;
+      const has = data.debt > 0;
+      h.debtChip.classList.toggle('hidden', !has);
+      if (has) h.debt.textContent = fmt(data.debt);
     }
-
-    if (data.prompt) {
-      h.prompt.style.display = 'flex';
-      h.promptText.textContent = data.prompt;
-      h.crosshair.classList.add('active');
-    } else {
-      h.prompt.style.display = 'none';
-      h.crosshair.classList.remove('active');
+    if (c.day !== data.day) {
+      c.day = data.day;
+      h.day.textContent = `اليوم ${data.day}`;
     }
-
-    if (data.carry && data.carry.count > 0) {
-      const p = PRODUCT_MAP[data.carry.pid];
-      h.carryBadge.classList.remove('hidden');
-      h.carryIcon.textContent = p?.icon || '📦';
-      h.carryName.textContent = p?.name || '';
-      h.carryCount.textContent = `${data.carry.count}/${CONFIG.CARRY_CAP}`;
-    } else {
-      h.carryBadge.classList.add('hidden');
+    if (c.time !== data.time) {
+      c.time = data.time;
+      h.time.textContent = data.time;
+    }
+    const openKey = data.phase === 'open' ? 1 : 0;
+    if (c.phase !== openKey) {
+      c.phase = openKey;
+      h.phase.textContent = openKey ? 'المتجر مفتوح' : 'المتجر مغلق';
+      h.phaseDot.classList.toggle('closed', !openKey);
+    }
+    if (c.queue !== data.queue) {
+      c.queue = data.queue;
+      h.queueChip.classList.toggle('hidden', !(data.queue > 0));
+      if (data.queue > 0) h.queueText.textContent = `${data.queue} في الانتظار`;
+    }
+    const promptKey = data.prompt || '';
+    if (c.prompt !== promptKey) {
+      c.prompt = promptKey;
+      h.prompt.style.display = promptKey ? 'flex' : 'none';
+      h.promptText.textContent = promptKey;
+      h.crosshair.classList.toggle('active', !!promptKey);
+    }
+    const carryKey = data.carry && data.carry.count > 0 ? `${data.carry.pid}|${data.carry.count}` : '';
+    if (c.carry !== carryKey) {
+      c.carry = carryKey;
+      h.carryBadge.classList.toggle('hidden', !carryKey);
+      if (carryKey) {
+        const p = PRODUCT_MAP[data.carry.pid];
+        h.carryIcon.textContent = p?.icon || '📦';
+        h.carryName.textContent = p?.name || '';
+        h.carryCount.textContent = `${data.carry.count}/${CONFIG.CARRY_CAP}`;
+      }
     }
   }
 
@@ -607,6 +624,12 @@ export class UIManager {
         </tr>`).join('')
       : '<tr><td colspan="8"><div class="empty-note">لا توجد تقارير بعد — أغلق المتجر لإنهاء أول يوم.</div></td></tr>';
     const todayNet = t.revenue - t.expenses;
+    const chipList = (list) => list.length
+      ? list.map((it) => {
+          const p = PRODUCT_MAP[it.pid];
+          return `<span class="chip">${p?.icon || '📦'} ${p?.name || it.pid} <b class="gold">×${it.qty}</b></span>`;
+        }).join('')
+      : '<span class="dim">لا مبيعات بعد</span>';
     return `
       <div class="panel-head">
         <h2>📊 التقارير المالية</h2>
@@ -621,6 +644,14 @@ export class UIManager {
           <span class="chip">📉 إجمالي المصروفات: <b class="bad">${fmt(eco.totals.expenses)}</b></span>
           <span class="chip">🛍️ المنتجات المباعة: <b>${eco.totals.items}</b></span>
           ${best ? `<span class="chip">🏆 أفضل يوم: <b>اليوم ${best.day} (${fmt(best.net)} د.ع)</b></span>` : ''}
+        </div>
+        <div class="summary-row">
+          <span class="chip" style="background:transparent;border-color:transparent;color:var(--muted)">🔥 الأكثر مبيعاً اليوم:</span>
+          ${chipList(eco.topProducts(t.productSold, 3))}
+        </div>
+        <div class="summary-row">
+          <span class="chip" style="background:transparent;border-color:transparent;color:var(--muted)">⭐ الأكثر مبيعاً إجمالاً:</span>
+          ${chipList(eco.topProducts(eco.totals.productSold, 3))}
         </div>
         <h3 style="margin:4px 0 8px;font-size:16px">اليوم الحالي (${g.dayCycle.day})</h3>
         <div class="report-lines">
@@ -646,6 +677,7 @@ export class UIManager {
     const g = this.game;
     const s = g.settings;
     const qBtn = (q, label) => `<button class="${s.quality === q ? 'active' : ''}" data-action="set-quality" data-q="${q}">${label}</button>`;
+    const fpsBtn = (v, label) => `<button class="${(s.fpsCap ?? 60) === v ? 'active' : ''}" data-action="set-fps" data-v="${v}">${label}</button>`;
     return `
       <div class="panel-head">
         <h2>⚙ الإعدادات</h2>
@@ -653,12 +685,20 @@ export class UIManager {
       </div>
       <div class="panel-body">
         <div class="set-row">
-          <div><div class="set-label">جودة الرسومات</div><div class="set-desc">منخفضة للأجهزة الضعيفة، عالية للظلال والإضاءة الكاملة</div></div>
+          <div><div class="set-label">جودة الرسومات</div><div class="set-desc">منخفضة للأجهزة الضعيفة (بدون ظلال وأضواء نقطية)، عالية للظلال والإضاءة الكاملة</div></div>
           <div class="seg">${qBtn('low', 'منخفضة')}${qBtn('medium', 'متوسطة')}${qBtn('high', 'عالية')}</div>
         </div>
         <div class="set-row">
-          <div><div class="set-label">الظلال</div><div class="set-desc">تشغيل/إيقاف ظلال الشمس (يزيد الأداء عند الإيقاف)</div></div>
+          <div><div class="set-label">الظلال</div><div class="set-desc">ظلال الشمس تُحدَّث عند الحاجة فقط لتخفيف الحمل على المعالج</div></div>
           <div class="switch ${s.shadows ? 'on' : ''}" data-action="toggle-shadows" role="button" aria-label="تبديل الظلال"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-label">حد الإطارات (FPS)</div><div class="set-desc">تحديد 60 يريح المعالج والبطارية — اختر 30 للأجهزة الأقدم</div></div>
+          <div class="seg">${fpsBtn(30, '30')}${fpsBtn(60, '60')}${fpsBtn(0, 'بلا حد')}</div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-label">دقة متكيفة (حماية الأداء)</div><div class="set-desc">تخفض دقة الرسم تلقائياً إذا بطُؤت الإطارات وترفعها عند تحسّنها</div></div>
+          <div class="switch ${s.autoRes ? 'on' : ''}" data-action="toggle-autores" role="button" aria-label="تبديل الدقة المتكيفة"></div>
         </div>
         <div class="set-row">
           <div><div class="set-label">حساسية الماوس</div><div class="set-desc">سرعة دوران الكاميرا</div></div>

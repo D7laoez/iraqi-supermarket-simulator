@@ -1,5 +1,10 @@
 # QA Report — Iraqi Supermarket Simulator 3D
 
+> **Round 2 addendum (characters, street/cars/doors, CPU guard):** `npm test` → 11/11; dev E2E → **125/125** checks (0 page errors, 0 console errors); production build → 184.67 kB gzip JS; prod smoke 11/11; live GitHub Pages smoke 11/11.
+> New E2E checks in Round 2: 40 instanced bins behind one interactable + 2 moving cars + 4 parked-car colliders; backroom door prompt/open/pass-through/close/blocked cycle (player walks to z < −12.3 through the door); animated avatar (core + arms + accessory), family shopper with trolley; best-seller units tracked per product after checkout; worker/cashier NPCs appear with their upgrades; FPS cap 30 stored; adaptive resolution off→scale 1→on.
+> **Performance after the merge pass (measured, same machine/screenshots):** medium quality 1280×720 at spawn: **76–118 draw calls, 3.4–7.9k triangles** (was **317 calls / 3.5k tris** in Round 1); low quality 1024×576 in gameplay QA views: **43–88 calls, ~6k triangles**; memory after 3× new game: geometries **88** (was 140), textures **27** (was 61), scene children **92** (was 156) — flat. 40 bins dropped from 80 draw calls to 2; shelf frames ~10 → 3 meshes each; 4 parked + 2 moving cars = 6 meshes; customers 3–6 meshes each from shared vertex-coloured geometry.
+> Not verified automatically: real-GPU FPS (headless SwiftShader measured 4–5 fps before the adaptive guard dropped render scale to 0.6), pointer-lock feel, audio audition.
+
 All results below come from commands executed in this session. Headless browser = Chrome (playwright-core, `--use-angle=swiftshader`) at 1024×576, quality set to *Low* for the dev run (software WebGL renders ~3 FPS at higher presets).
 
 ## 1. Summary

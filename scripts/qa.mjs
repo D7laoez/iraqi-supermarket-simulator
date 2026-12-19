@@ -115,6 +115,21 @@ expect('new game: start balance 500000', s.balance === 500000, String(s.balance)
 expect('new game: day 1 at 8:00', s.day === 1 && s.phase === 'open', `day ${s.day} min ${s.minutes}`);
 expect('new game: hud visible', await ev(() => !document.getElementById('hud').classList.contains('hidden')));
 expect('new game: seeded storage', Object.values(s.storage).reduce((a, b) => a + b, 0) === 22 * 6, `total ${Object.values(s.storage).reduce((a, b) => a + b, 0)}`);
+const worldInfo = await ev(() => {
+  const g = window.__game;
+  return {
+    bins: g.world.storageBins.size,
+    binInst: !!g.world.binInstances,
+    binItem: !!g.world.interactables.find((i) => i.id === 'bins'),
+    traffic: g.world.traffic.length,
+    carCols: g.world.colliders.boxes.filter((b) => b.tag === 'car').length,
+    bdoor: g.world.backDoorOpen,
+    interactables: g.world.interactables.length
+  };
+});
+expect('world: 40 instanced storage bins behind one interactable', worldInfo.bins === 40 && worldInfo.binInst && worldInfo.binItem, JSON.stringify(worldInfo));
+expect('street: 2 moving cars + 4 parked car colliders', worldInfo.traffic === 2 && worldInfo.carCols === 4, JSON.stringify(worldInfo));
+expect('doors: backroom service door starts closed', worldInfo.bdoor === false);
 await shot('10-new-game.png');
 // Keep the scripted part deterministic: no natural walk-ins until the dedicated spawn check
 await ev(() => { window.__game.customers.spawnEnabled = false; });
@@ -157,6 +172,29 @@ prompt = await aimAt(0, 1.2, 0.05);
 expect('door: closed prompt asks to open', prompt.includes('فتح باب'), prompt);
 await pressE(1);
 expect('door: E reopens door', await ev(() => window.__game.world.doorOpen === true));
+
+// ---------------------------------------------------------------- 4b. backroom service door
+await teleport(0, -11.0, 0, 0);
+prompt = await aimAt(0, 1.1, -12.0);
+expect('back door: prompt to open', prompt.includes('فتح باب المخزن'), prompt);
+await pressE(1);
+expect('back door: opens with E', await ev(() => window.__game.world.backDoorOpen === true));
+await sleep(700);
+expect('back door: passage free when open', await ev(() => !window.__game.world.colliders.blocked(0, -12, 0.3)));
+await page.keyboard.down('KeyW');
+await sleep(1600);
+await page.keyboard.up('KeyW');
+await settle(2);
+let bdPos = (await summary()).player;
+expect('back door: player walks through into the backroom', bdPos.z < -12.3, `z=${bdPos.z.toFixed(2)}`);
+await ev(() => { const g = window.__game; g.player.reset(0, -13.2, Math.PI, 0); g.aimAt(0, 1.1, -12.0); });
+await settle(3);
+prompt = await ev(() => window.__dbg.prompt());
+expect('back door: prompt to close from inside', prompt.includes('إغلاق باب المخزن'), prompt);
+await pressE(1);
+expect('back door: closes again', await ev(() => window.__game.world.backDoorOpen === false));
+await sleep(700);
+expect('back door: blocks passage when closed', await ev(() => window.__game.world.colliders.blocked(0, -12, 0.3)));
 
 // ---------------------------------------------------------------- 5. storage bin -> shelf -> back
 prompt = await aimBin('water');
@@ -247,11 +285,18 @@ expect('delivery: boxes cleared', s.deliveries === 0, String(s.deliveries));
 
 // ---------------------------------------------------------------- 7. customer -> manual checkout
 const cust = await ev(() => {
-  const c = window.__dbg.spawnCustomer({ list: [{ pid: 'water' }], budget: 50000, name: 'زبون اختبار' });
+  const c = window.__dbg.spawnCustomer({ list: [{ pid: 'water' }], budget: 50000, name: 'زبون اختبار', type: 'normal' });
   c.speed = 4.5;
-  return { id: c.id, name: c.name };
+  return { id: c.id, name: c.name, type: c.type, meshes: c.avatar.group.children.length, hasLegs: !!c.avatar.legL, basket: !!c.avatar.basket, cart: !!c.avatar.cart, core: !!c.avatar.core };
 });
 expect('customers: spawned', !!cust.id, JSON.stringify(cust));
+expect('customers: animated avatar (core + arms + accessory)', cust.type === 'normal' && cust.meshes >= 3 && cust.basket && cust.core, JSON.stringify(cust));
+const family = await ev(() => {
+  const c = window.__game.customers.spawn({ type: 'family', list: [{ pid: 'water' }, { pid: 'cola' }], budget: 20000, name: 'عائلة اختبار' });
+  c.speed = 0; // hold still for inspection
+  return { id: c.id, type: c.type, cart: !!c.avatar.cart, kids: c.avatar.group.children.length };
+});
+expect('customers: family shopper pushes a trolley', family.type === 'family' && family.cart, JSON.stringify(family));
 const reached = await waitFor(() => window.__game.customers.frontCustomer() !== null, 30000);
 expect('customers: walked to register', reached, await ev(() => JSON.stringify({ q: window.__game.customers.queue.length, st: window.__game.customers.list.map((c) => c.state) })));
 await shot('13-queue.png');
@@ -275,8 +320,13 @@ await settle(4);
 s = await summary();
 expect('cashier: payment added revenue', s.balance === 500000 - 6500 + 250, `balance ${s.balance}`);
 expect('cashier: session finished', s.session === null);
-const revToday = await ev(() => ({ rev: window.__game.economy.today.revenue, items: window.__game.economy.today.items, sales: window.__game.economy.today.sales }));
+const revToday = await ev(() => ({ rev: window.__game.economy.today.revenue, items: window.__game.economy.today.items, sales: window.__game.economy.today.sales, sold: { ...window.__game.economy.today.productSold } }));
 expect('economy: sale recorded', revToday.rev === 250 && revToday.items === 1 && revToday.sales === 1, JSON.stringify(revToday));
+expect('economy: best-seller units tracked per product', revToday.sold.water === 1, JSON.stringify(revToday.sold));
+const famList = await ev(() => window.__game.customers.list.length);
+expect('customers: family member still in store (held for inspection)', famList >= 1, String(famList));
+// remove the held family shopper so the queue stays deterministic
+await ev(() => { const g = window.__game; const c = g.customers.list.find((x) => x.type === 'family'); if (c) g.customers.remove(c); });
 await page.keyboard.press('KeyQ');
 await waitFor(() => window.__game.mode === 'playing', 4000);
 expect('cashier: Q closes panel to playing', (await summary()).mode === 'playing');
@@ -298,6 +348,7 @@ for (const id of ['extra_shelves', 'unlock_cleaning', 'worker', 'storage_expand'
 expect('upgrades: extra shelf built', await ev(() => !!window.__game.world.shelves.get('g_extra') && !!window.__game.world.interactables.find((i) => i.id === 'shelf:g_extra')));
 expect('upgrades: cleaning shelf built', await ev(() => !!window.__game.world.shelves.get('g_cleaning')));
 expect('upgrades: storage cap raised to 120', await ev(() => window.__game.inventory.storageCap === 120), String(await ev(() => window.__game.inventory.storageCap)));
+expect('upgrades: worker NPC appears on the floor', await ev(() => window.__game.workerNpc.group.visible === true));
 const cost = 60000 + 40000 + 90000 + 70000;
 expect('upgrades: balance deducted', s.balance === balSet - cost, `balance ${s.balance} expected ${balSet - cost}`);
 await page.keyboard.press('KeyQ');
@@ -395,6 +446,7 @@ await page.keyboard.press('KeyU');
 await waitFor(() => window.__game.ui.activePanel === 'upgrades', 4000);
 await page.click('button[data-action="upgrade-buy"][data-id="cashier"]');
 await sleep(250);
+expect('upgrades: cashier NPC stands behind the counter', await ev(() => window.__game.cashierNpc.group.visible === true));
 await page.keyboard.press('KeyQ');
 await waitFor(() => window.__game.mode === 'playing', 4000);
 await ev(() => {
@@ -484,6 +536,17 @@ await page.click('[data-action="toggle-shadows"]');
 await sleep(300);
 st = await ev(() => ({ sh: window.__game.engine.renderer.shadowMap.enabled, sun: window.__game.world.allLights.sun.castShadow }));
 expect('settings: shadows toggle off', st.sh === false && st.sun === false, JSON.stringify(st));
+await page.click('[data-action="set-fps"][data-v="30"]');
+await sleep(200);
+expect('settings: FPS cap 30 stored', await ev(() => window.__game.settings.fpsCap === 30), String(await ev(() => window.__game.settings.fpsCap)));
+await page.click('[data-action="set-fps"][data-v="60"]');
+await sleep(150);
+await page.click('[data-action="toggle-autores"]');
+await sleep(200);
+expect('settings: adaptive resolution can be switched off', await ev(() => window.__game.settings.autoRes === false && window.__game.engine.renderScale === 1));
+await page.click('[data-action="toggle-autores"]');
+await sleep(200);
+expect('settings: adaptive resolution switched back on', await ev(() => window.__game.settings.autoRes === true));
 await shot('19-settings.png');
 await page.click('#panel-content .panel-foot [data-action="settings-close"]');
 await waitFor(() => window.__game.ui.activePanel === null, 4000);

@@ -42,9 +42,9 @@ export const CONFIG = {
 };
 
 export const QUALITY_PRESETS = {
-  low: { pixelRatio: 0.75, shadows: false, shadowSize: 512, pointLights: 0, fog: false, envDetail: 0 },
+  low: { pixelRatio: 0.7, shadows: false, shadowSize: 512, pointLights: 0, fog: false, envDetail: 0 },
   medium: { pixelRatio: 1.0, shadows: true, shadowSize: 1024, pointLights: 2, fog: false, envDetail: 1 },
-  high: { pixelRatio: 2.0, shadows: true, shadowSize: 2048, pointLights: 4, fog: true, envDetail: 2 }
+  high: { pixelRatio: 1.5, shadows: true, shadowSize: 2048, pointLights: 4, fog: true, envDetail: 2 }
 };
 
 export const DEFAULT_SETTINGS = {
@@ -52,5 +52,7 @@ export const DEFAULT_SETTINGS = {
   shadows: true,
   sensitivity: 1.0,
   volume: 0.7,
-  muted: false
+  muted: false,
+  fpsCap: 60, // 30 | 60 | 0 (unlimited)
+  autoRes: true // adaptive resolution guard: lowers render scale when FPS drops
 };

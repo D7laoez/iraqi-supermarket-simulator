@@ -18,7 +18,7 @@
     {
       "name": "menu: canvas rendered",
       "ok": true,
-      "detail": "draw calls 334"
+      "detail": "draw calls 124"
     },
     {
       "name": "new game: playing",
@@ -33,7 +33,7 @@
     {
       "name": "new game: day 1 at 8:00",
       "ok": true,
-      "detail": "day 1 min 480"
+      "detail": "day 1 min 480.17499999999984"
     },
     {
       "name": "new game: hud visible",
@@ -46,9 +46,24 @@
       "detail": "total 132"
     },
     {
+      "name": "world: 40 instanced storage bins behind one interactable",
+      "ok": true,
+      "detail": "{\"bins\":40,\"binInst\":true,\"binItem\":true,\"traffic\":2,\"carCols\":4,\"bdoor\":false,\"interactables\":10}"
+    },
+    {
+      "name": "street: 2 moving cars + 4 parked car colliders",
+      "ok": true,
+      "detail": "{\"bins\":40,\"binInst\":true,\"binItem\":true,\"traffic\":2,\"carCols\":4,\"bdoor\":false,\"interactables\":10}"
+    },
+    {
+      "name": "doors: backroom service door starts closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "movement: W walks forward",
       "ok": true,
-      "detail": "z 2.60 -> -0.24"
+      "detail": "z 5.40 -> 1.60"
     },
     {
       "name": "collision: left wall stops player",
@@ -58,7 +73,7 @@
     {
       "name": "movement: shift run is faster",
       "ok": true,
-      "detail": "moved 5.04m in 1.0s"
+      "detail": "moved 5.69m in 1.0s"
     },
     {
       "name": "debug facade present",
@@ -87,6 +102,41 @@
     },
     {
       "name": "door: E reopens door",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "back door: prompt to open",
+      "ok": true,
+      "detail": "فتح باب المخزن"
+    },
+    {
+      "name": "back door: opens with E",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "back door: passage free when open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "back door: player walks through into the backroom",
+      "ok": true,
+      "detail": "z=-16.61"
+    },
+    {
+      "name": "back door: prompt to close from inside",
+      "ok": true,
+      "detail": "إغلاق باب المخزن"
+    },
+    {
+      "name": "back door: closes again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "back door: blocks passage when closed",
       "ok": true,
       "detail": ""
     },
@@ -223,12 +273,22 @@
     {
       "name": "customers: spawned",
       "ok": true,
-      "detail": "{\"id\":1,\"name\":\"زبون اختبار\"}"
+      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"meshes\":3,\"hasLegs\":false,\"basket\":true,\"cart\":false,\"core\":true}"
+    },
+    {
+      "name": "customers: animated avatar (core + arms + accessory)",
+      "ok": true,
+      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"meshes\":3,\"hasLegs\":false,\"basket\":true,\"cart\":false,\"core\":true}"
+    },
+    {
+      "name": "customers: family shopper pushes a trolley",
+      "ok": true,
+      "detail": "{\"id\":2,\"type\":\"family\",\"cart\":true,\"kids\":4}"
     },
     {
       "name": "customers: walked to register",
       "ok": true,
-      "detail": "{\"q\":1,\"st\":[\"queue\"]}"
+      "detail": "{\"q\":1,\"st\":[\"queue\",\"toShelf\"]}"
     },
     {
       "name": "cashier: register prompt",
@@ -263,7 +323,17 @@
     {
       "name": "economy: sale recorded",
       "ok": true,
-      "detail": "{\"rev\":250,\"items\":1,\"sales\":1}"
+      "detail": "{\"rev\":250,\"items\":1,\"sales\":1,\"sold\":{\"water\":1}}"
+    },
+    {
+      "name": "economy: best-seller units tracked per product",
+      "ok": true,
+      "detail": "{\"water\":1}"
+    },
+    {
+      "name": "customers: family member still in store (held for inspection)",
+      "ok": true,
+      "detail": "2"
     },
     {
       "name": "cashier: Q closes panel to playing",
@@ -304,6 +374,11 @@
       "name": "upgrades: storage cap raised to 120",
       "ok": true,
       "detail": "120"
+    },
+    {
+      "name": "upgrades: worker NPC appears on the floor",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "upgrades: balance deducted",
@@ -426,6 +501,11 @@
       "detail": ""
     },
     {
+      "name": "upgrades: cashier NPC stands behind the counter",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "auto cashier: serves customer without player",
       "ok": true,
       "detail": "balance 1880000 -> 1881750"
@@ -468,12 +548,12 @@
     {
       "name": "continue: storage restored",
       "ok": true,
-      "detail": "{\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6} vs {\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6}"
+      "detail": "{\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":6,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6} vs {\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":6,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6}"
     },
     {
       "name": "continue: shelf slots restored",
       "ok": true,
-      "detail": "[{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":4},{\"pid\":\"cola\",\"count\":1},{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":3},{\"pid\":\"orange_soda\",\"count\":4},{\"pid\":\"orange_soda\",\"count\":2},{\"pid\":\"juice\",\"count\":4},{\"pid\":\"juice\",\"count\":2},{\"pid\":\"laban\",\"count\":4},{\"pid\":\"laban\",\"count\":2},{\"pid\":\"tea\",\"count\":4},null,null,null,null,null,null,null,null,null,null,null,null]"
+      "detail": "[{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":4},{\"pid\":\"cola\",\"count\":1},{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":3},{\"pid\":\"orange_soda\",\"count\":4},{\"pid\":\"orange_soda\",\"count\":2},{\"pid\":\"juice\",\"count\":4},{\"pid\":\"juice\",\"count\":2},{\"pid\":\"laban\",\"count\":4},{\"pid\":\"laban\",\"count\":2},null,null,null,null,null,null,null,null,null,null,null,null,null]"
     },
     {
       "name": "continue: upgraded shelves rebuilt",
@@ -499,6 +579,21 @@
       "name": "settings: shadows toggle off",
       "ok": true,
       "detail": "{\"sh\":false,\"sun\":false}"
+    },
+    {
+      "name": "settings: FPS cap 30 stored",
+      "ok": true,
+      "detail": "30"
+    },
+    {
+      "name": "settings: adaptive resolution can be switched off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings: adaptive resolution switched back on",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "settings: closes back to pause",
@@ -534,11 +629,11 @@
   "consoleErrors": [],
   "pageErrors": [],
   "renderInfo": {
-    "frame": 41,
-    "calls": 46,
-    "triangles": 4608,
+    "frame": 52,
+    "calls": 43,
+    "triangles": 5942,
     "points": 0,
-    "lines": 0
+    "lines": 6
   },
-  "headlessFps": 3
+  "headlessFps": 4
 }

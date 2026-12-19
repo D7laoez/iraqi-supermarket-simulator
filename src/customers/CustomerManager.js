@@ -3,6 +3,7 @@ import { PRODUCTS, PRODUCT_MAP } from '../data/products.js';
 import { SHELF_APPROACH } from '../inventory/ShelfManager.js';
 import { CUSTOMER_NAMES, COMPLAINTS_PRICE, COMPLAINTS_WAIT } from '../data/names.js';
 import { Customer } from './Customer.js';
+import { makeLook } from './avatar.js';
 
 // Spawns customers, routes them through the shelf graph, manages the checkout queue.
 export class CustomerManager {
@@ -75,12 +76,11 @@ export class CustomerManager {
     return pids;
   }
 
-  buildShoppingList() {
+  buildShoppingList(count = 1 + Math.floor(Math.random() * 4)) {
     const unlocked = this.unlockedCategories();
     const inStock = this.shelvesInStock();
     const pool = PRODUCTS.filter((p) => unlocked.includes(p.cat) && inStock.has(p.id));
     if (pool.length === 0) return null;
-    const count = 1 + Math.floor(Math.random() * 4); // 1..4 items
     const list = [];
     const chosen = new Set();
     for (let i = 0; i < count; i++) {
@@ -94,18 +94,38 @@ export class CustomerManager {
   }
 
   spawn(opts = {}) {
-    const list = opts.list || this.buildShoppingList();
+    // Shopper archetypes: normal / family (trolley, big list) / impatient / kid
+    let type = opts.type;
+    if (!type) {
+      const r = Math.random();
+      type = r < 0.14 ? 'kid' : r < 0.42 ? 'family' : r < 0.6 ? 'impatient' : 'normal';
+    }
+    const wantCount = type === 'family' ? 3 + Math.floor(Math.random() * 4) : type === 'kid' ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 4);
+    const list = opts.list || this.buildShoppingList(wantCount);
     if (!list || list.length === 0) return null;
     const id = this.nextId++;
-    const name = opts.name || CUSTOMER_NAMES[Math.floor(Math.random() * CUSTOMER_NAMES.length)];
-    const budget = opts.budget ?? (3500 + Math.floor(Math.random() * 18000));
-    const c = new Customer(this, { id, name, budget, list });
+    const baseName = CUSTOMER_NAMES[Math.floor(Math.random() * CUSTOMER_NAMES.length)];
+    const name = opts.name || (type === 'kid' ? `طفل ${baseName.split(' ')[0]}` : type === 'family' ? `عائلة ${baseName}` : baseName);
+    let budget = opts.budget;
+    if (budget === undefined) {
+      if (type === 'family') budget = 12000 + Math.floor(Math.random() * 24000);
+      else if (type === 'kid') budget = 1500 + Math.floor(Math.random() * 2500);
+      else budget = 3500 + Math.floor(Math.random() * 18000);
+    }
+    const look = opts.look || makeLook(Math.random, type === 'kid' ? 'kid' : null);
+    const hasCart = opts.hasCart ?? (type === 'family' || list.length >= 4);
+    const c = new Customer(this, {
+      id, name, budget, list, type, look, hasCart,
+      speed: type === 'impatient' ? 1.45 : type === 'kid' ? 1.25 : type === 'family' ? 1.0 : 1.15,
+      patienceMul: type === 'impatient' ? 0.6 : 1
+    });
     c.pos.set(0, 0, 2.6);
     c.goToNode('E2', 'toShelf'); // will be redirected once inside
     // Redirect to the first shelf target immediately so the path is E0 -> ... -> shelf node
     c.arrived = false;
     c.arriveHandled = false;
     this.list.push(c);
+    this.bus.emit('customer:enter', { id, type });
     this.pickNext(c, true);
     return c;
   }
