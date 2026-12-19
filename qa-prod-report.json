@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "name": "prod: menu loaded from bundle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prod: Cairo font loaded locally",
+      "ok": true,
+      "detail": "[\"Cairo\",\"Cairo\"]"
+    },
+    {
+      "name": "prod: hashed JS bundle referenced",
+      "ok": true,
+      "detail": "http://127.0.0.1:4173/assets/index-CU6qIx8u.js"
+    },
+    {
+      "name": "prod: no page errors at boot",
+      "ok": true,
+      "detail": "{\"errs\":[],\"ce\":[]}"
+    },
+    {
+      "name": "prod: new game starts",
+      "ok": true,
+      "detail": "{\"mode\":\"playing\",\"bal\":500000,\"calls\":317,\"tris\":3462,\"colliders\":33,\"interactables\":48,\"shelves\":4}"
+    },
+    {
+      "name": "prod: interactables wired (>= 45)",
+      "ok": true,
+      "detail": "interactables 48"
+    },
+    {
+      "name": "prod: no geometry/shelf leak across new games",
+      "ok": true,
+      "detail": "[{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4},{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4},{\"geo\":140,\"tex\":61,\"children\":156,\"shelves\":4}]"
+    },
+    {
+      "name": "prod: interaction works (E toggles door)",
+      "ok": true,
+      "detail": "true -> false"
+    },
+    {
+      "name": "prod: zero page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "prod: zero console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "prod: no failed network requests",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "mem": [
+    {
+      "geo": 140,
+      "tex": 61,
+      "children": 156,
+      "shelves": 4
+    },
+    {
+      "geo": 140,
+      "tex": 61,
+      "children": 156,
+      "shelves": 4
+    },
+    {
+      "geo": 140,
+      "tex": 61,
+      "children": 156,
+      "shelves": 4
+    }
+  ],
+  "stats": {
+    "mode": "playing",
+    "bal": 500000,
+    "calls": 317,
+    "tris": 3462,
+    "colliders": 33,
+    "interactables": 48,
+    "shelves": 4
+  }
+}

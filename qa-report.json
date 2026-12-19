@@ -1,0 +1,544 @@
+{
+  "results": [
+    {
+      "name": "boot: menu mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "boot: no js errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "menu: continue disabled without save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu: canvas rendered",
+      "ok": true,
+      "detail": "draw calls 334"
+    },
+    {
+      "name": "new game: playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "new game: start balance 500000",
+      "ok": true,
+      "detail": "500000"
+    },
+    {
+      "name": "new game: day 1 at 8:00",
+      "ok": true,
+      "detail": "day 1 min 480"
+    },
+    {
+      "name": "new game: hud visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "new game: seeded storage",
+      "ok": true,
+      "detail": "total 132"
+    },
+    {
+      "name": "movement: W walks forward",
+      "ok": true,
+      "detail": "z 2.60 -> -0.92"
+    },
+    {
+      "name": "collision: left wall stops player",
+      "ok": true,
+      "detail": "x=-8.580"
+    },
+    {
+      "name": "movement: shift run is faster",
+      "ok": true,
+      "detail": "moved 5.32m in 1.0s"
+    },
+    {
+      "name": "debug facade present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "door: prompt shown",
+      "ok": true,
+      "detail": "إغلاق باب المتجر"
+    },
+    {
+      "name": "door: prompt in HUD",
+      "ok": true,
+      "detail": "إغلاق باب المتجر"
+    },
+    {
+      "name": "door: E closes door",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "door: closed prompt asks to open",
+      "ok": true,
+      "detail": "فتح باب المتجر"
+    },
+    {
+      "name": "door: E reopens door",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bin: prompt to take water",
+      "ok": true,
+      "detail": "أخذ 💧 ماء صحي 500مل من المخزن (متوفر 6 — ستأخذ 6)"
+    },
+    {
+      "name": "bin: carry 6 water",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":6}"
+    },
+    {
+      "name": "bin: storage decremented to 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "shelf: prompt to place water",
+      "ok": true,
+      "detail": "وضع 💧 ماء صحي 500مل على رف المشروبات (6 في اليد)"
+    },
+    {
+      "name": "shelf: 4 water placed in slot 0",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":4}"
+    },
+    {
+      "name": "shelf: carry left 2",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":2}"
+    },
+    {
+      "name": "shelf: full slot refuses (count stays 4)",
+      "ok": true,
+      "detail": "{\"slot\":{\"pid\":\"water\",\"count\":4},\"carry\":{\"pid\":\"water\",\"count\":2}}"
+    },
+    {
+      "name": "shelf: slot 1 holds 2 water",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":2}"
+    },
+    {
+      "name": "shelf: hands empty after placing",
+      "ok": true,
+      "detail": "{\"pid\":null,\"count\":0}"
+    },
+    {
+      "name": "shelf: instanced product visuals = 6",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "shelf: prompt to pick up from slot 1",
+      "ok": true,
+      "detail": "التقاط 💧 ماء صحي 500مل (2/4) من رف المشروبات"
+    },
+    {
+      "name": "shelf: picked up 2 water back",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":2}"
+    },
+    {
+      "name": "shelf: re-placed 2 water",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":2}"
+    },
+    {
+      "name": "bin: prompt to take cola",
+      "ok": true,
+      "detail": "أخذ 🥤 مشروب غازي كولا من المخزن (متوفر 6 — ستأخذ 6)"
+    },
+    {
+      "name": "shelf: occupied slot refuses different product",
+      "ok": true,
+      "detail": "الخانة تحتوي ماء صحي 500مل (4) — ارفعها أولاً أو اختر خانة فارغة"
+    },
+    {
+      "name": "shelf: slot 0 unchanged after refusal",
+      "ok": true,
+      "detail": "{\"pid\":\"water\",\"count\":4}"
+    },
+    {
+      "name": "shelf: cola placed on empty slot 2",
+      "ok": true,
+      "detail": "{\"pid\":\"cola\",\"count\":1}"
+    },
+    {
+      "name": "suppliers: panel opens with B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "suppliers: cart total computed",
+      "ok": true,
+      "detail": "{\"total\":6500,\"items\":[{\"pid\":\"water\",\"qty\":10,\"unit\":150,\"total\":1500},{\"pid\":\"bread\",\"qty\":20,\"unit\":250,\"total\":5000}]}"
+    },
+    {
+      "name": "suppliers: order paid",
+      "ok": true,
+      "detail": "balance 493500"
+    },
+    {
+      "name": "suppliers: delivery box spawned per supplier",
+      "ok": true,
+      "detail": "boxes 2"
+    },
+    {
+      "name": "suppliers: Q closes panel back to playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "delivery: prompt to open box",
+      "ok": true,
+      "detail": "فتح صندوق شركة الرافدين للمشروبات (1 صنف)"
+    },
+    {
+      "name": "delivery: prompt to open box",
+      "ok": true,
+      "detail": "فتح صندوق تجارة دجلة للأغذية (1 صنف)"
+    },
+    {
+      "name": "delivery: unpacked into storage",
+      "ok": true,
+      "detail": "water 10 bread 26 (26 = 6 seeded + 20 ordered)"
+    },
+    {
+      "name": "delivery: boxes cleared",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "customers: spawned",
+      "ok": true,
+      "detail": "{\"id\":1,\"name\":\"زبون اختبار\"}"
+    },
+    {
+      "name": "customers: walked to register",
+      "ok": true,
+      "detail": "{\"q\":1,\"st\":[\"queue\"]}"
+    },
+    {
+      "name": "cashier: register prompt",
+      "ok": true,
+      "detail": "بدء المحاسبة — زبون اختبار (1 منتج)"
+    },
+    {
+      "name": "cashier: panel opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: session total = 250",
+      "ok": true,
+      "detail": "{\"total\":250,\"scanIdx\":0,\"lines\":1}"
+    },
+    {
+      "name": "cashier: E scans the line",
+      "ok": true,
+      "detail": "{\"total\":250,\"scanIdx\":1,\"lines\":1}"
+    },
+    {
+      "name": "cashier: payment added revenue",
+      "ok": true,
+      "detail": "balance 493750"
+    },
+    {
+      "name": "cashier: session finished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "economy: sale recorded",
+      "ok": true,
+      "detail": "{\"rev\":250,\"items\":1,\"sales\":1}"
+    },
+    {
+      "name": "cashier: Q closes panel to playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrades: owned extra_shelves",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\"]"
+    },
+    {
+      "name": "upgrades: owned unlock_cleaning",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\"]"
+    },
+    {
+      "name": "upgrades: owned worker",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\"]"
+    },
+    {
+      "name": "upgrades: owned storage_expand",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\"]"
+    },
+    {
+      "name": "upgrades: extra shelf built",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrades: cleaning shelf built",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrades: storage cap raised to 120",
+      "ok": true,
+      "detail": "120"
+    },
+    {
+      "name": "upgrades: balance deducted",
+      "ok": true,
+      "detail": "balance 1740000 expected 1740000"
+    },
+    {
+      "name": "worker: restocks shelves from storage",
+      "ok": true,
+      "detail": "shelf units 6 -> 7"
+    },
+    {
+      "name": "worker: stock conserved between storage and shelf",
+      "ok": true,
+      "detail": "{\"beforeWorker\":{\"shelf\":6,\"storage\":150},\"afterWorker\":{\"shelf\":9,\"storage\":155}}"
+    },
+    {
+      "name": "upgrades: owned fridges",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: owned unlock_sweets",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: owned unlock_household",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: owned decor",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: owned fast_checkout",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: owned store_expand",
+      "ok": true,
+      "detail": "[\"extra_shelves\",\"unlock_cleaning\",\"worker\",\"storage_expand\",\"fridges\",\"unlock_sweets\",\"unlock_household\",\"decor\",\"fast_checkout\",\"store_expand\"]"
+    },
+    {
+      "name": "upgrades: fridges + sweets + household shelves built",
+      "ok": true,
+      "detail": "a1,a2,f1,f2,f3,f4,g_cleaning,g_drinks,g_extra,g_food,g_sweets,w_household"
+    },
+    {
+      "name": "upgrades: decor visible flag on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrades: annex opened (visual + colliders + wall removed)",
+      "ok": true,
+      "detail": "{\"v\":true,\"c\":true,\"open\":true}"
+    },
+    {
+      "name": "upgrades: fast checkout interval 0.22",
+      "ok": true,
+      "detail": "0.22"
+    },
+    {
+      "name": "upgrades: storage cap still 120 after buying more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrades: player walks into the annex",
+      "ok": true,
+      "detail": "x=12.98"
+    },
+    {
+      "name": "annex: shelf a1 accepts products",
+      "ok": true,
+      "detail": "وضع 🥤 مشروب غازي كولا على رف عام (5 في اليد)"
+    },
+    {
+      "name": "annex: shelf a1 slot 12 filled",
+      "ok": true,
+      "detail": "{\"pid\":\"cola\",\"count\":1}"
+    },
+    {
+      "name": "pause: ESC pauses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "day end: report mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "day end: rent+electricity+salary applied",
+      "ok": true,
+      "detail": "{\"supplier\":6500,\"upgrades\":745000,\"other\":0,\"rent\":15000,\"electricity\":6000,\"salaries\":12000,\"debtRepay\":0}"
+    },
+    {
+      "name": "day end: balance includes fixed costs",
+      "ok": true,
+      "detail": "balance 2482000 expected 2482000 net -784250"
+    },
+    {
+      "name": "day end: net profit math",
+      "ok": true,
+      "detail": "rev 250 exp 784500 net -784250"
+    },
+    {
+      "name": "next day: day 2 starts 8:00",
+      "ok": true,
+      "detail": "day 2 min 480"
+    },
+    {
+      "name": "next day: history stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "auto cashier: serves customer without player",
+      "ok": true,
+      "detail": "balance 1880000 -> 1881750"
+    },
+    {
+      "name": "customers: natural walk-in spawns during open hours",
+      "ok": true,
+      "detail": "active 1"
+    },
+    {
+      "name": "lighting: evening turns sun off and interior lights on",
+      "ok": true,
+      "detail": "{\"sun\":0,\"store\":[29,29,0,0],\"night\":1}"
+    },
+    {
+      "name": "reload: back at menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reload: continue enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "continue: balance restored",
+      "ok": true,
+      "detail": "1881750 vs 1881750"
+    },
+    {
+      "name": "continue: day restored",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "continue: upgrades restored",
+      "ok": true,
+      "detail": "extra_shelves,unlock_cleaning,worker,storage_expand,fridges,unlock_sweets,unlock_household,decor,fast_checkout,store_expand,cashier"
+    },
+    {
+      "name": "continue: storage restored",
+      "ok": true,
+      "detail": "{\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6} vs {\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6}"
+    },
+    {
+      "name": "continue: shelf slots restored",
+      "ok": true,
+      "detail": "[{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":4},{\"pid\":\"cola\",\"count\":1},{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":3},{\"pid\":\"orange_soda\",\"count\":4},{\"pid\":\"orange_soda\",\"count\":2},{\"pid\":\"juice\",\"count\":4},{\"pid\":\"juice\",\"count\":2},{\"pid\":\"laban\",\"count\":4},{\"pid\":\"laban\",\"count\":2},{\"pid\":\"tea\",\"count\":4},null,null,null,null,null,null,null,null,null,null,null,null]"
+    },
+    {
+      "name": "continue: upgraded shelves rebuilt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "continue: storage cap restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "continue: no errors after reload",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "settings: quality high applied",
+      "ok": true,
+      "detail": "{\"q\":\"high\",\"sh\":true}"
+    },
+    {
+      "name": "settings: shadows toggle off",
+      "ok": true,
+      "detail": "{\"sh\":false,\"sun\":false}"
+    },
+    {
+      "name": "settings: closes back to pause",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pause: resume returns to playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clock: passing 22:00 closes the day",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clock: day 2 report exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors during whole run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "no console errors during whole run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "renderInfo": {
+    "frame": 36,
+    "calls": 46,
+    "triangles": 4608,
+    "points": 0,
+    "lines": 0
+  },
+  "headlessFps": 3
+}
