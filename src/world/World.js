@@ -276,7 +276,7 @@ export class World {
     this._m('darkMetal', 0.07, 2.5, 0.07, 2.9, 1.25, 3.12);
     const sign = new THREE.Mesh(new THREE.CircleGeometry(0.33, 20), new THREE.MeshStandardMaterial({ map: speedSignTexture(), roughness: 0.6 }));
     sign.position.set(2.9, 2.55, 3.17);
-    sign.rotation.y = Math.PI;
+    sign.rotation.y = Math.PI / 4; // readable from the road, not backwards
     this.scene.add(sign);
 
     // world bounds
@@ -381,7 +381,7 @@ export class World {
     sign.position.set(0, 3.3, 0.24);
     this.scene.add(sign);
     // Windows (lit from inside at night)
-    const winMat = new THREE.MeshStandardMaterial({ color: 0x8ec5e8, roughness: 0.1, metalness: 0.4, emissive: 0x223344, emissiveIntensity: 0.2 });
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x7fa8c4, roughness: 0.08, metalness: 0.3, emissive: 0xffc27a, emissiveIntensity: 0.12 });
     this.windows = [
       this._box(3.2, 1.6, 0.06, winMat, -5.3, 1.75, 0.25, this.scene, { cast: false }),
       this._box(3.2, 1.6, 0.06, winMat, 5.3, 1.75, 0.25, this.scene, { cast: false })
@@ -737,9 +737,11 @@ export class World {
     this.allLights.sun = sun;
     this.allLights.hemi = hemi;
 
-    const positions = [[-4.6, -3.4], [4.6, -3.4], [-4.6, -8.6], [4.6, -8.6]];
+    // Order matters: the first N lights are the ones enabled at lower quality presets,
+    // so they are arranged diagonally for the widest coverage with 2 lights.
+    const positions = [[-4.6, -3.4], [4.6, -8.6], [4.6, -3.4], [-4.6, -8.6]];
     for (const [x, z] of positions) {
-      const l = new THREE.PointLight(0xfff1d8, 0, 13, 1.8);
+      const l = new THREE.PointLight(0xfff1d8, 0, 15, 1.7);
       l.position.set(x, 3.15, z);
       this.scene.add(l);
       this.storeLights.push(l);
@@ -753,11 +755,11 @@ export class World {
     this.scene.add(annex);
     this.allLights.annex = annex;
     // street lamps (two) + shopfront light
-    const street = new THREE.PointLight(0xffd9a0, 0, 24, 1.5);
+    const street = new THREE.PointLight(0xffd9a0, 0, 22, 2);
     street.position.set(-7.5, 4.8, 3.4);
     this.scene.add(street);
     this.allLights.street = street;
-    const street2 = new THREE.PointLight(0xffd9a0, 0, 24, 1.5);
+    const street2 = new THREE.PointLight(0xffd9a0, 0, 22, 2);
     street2.position.set(7.5, 4.8, 3.4);
     this.scene.add(street2);
     this.allLights.street2 = street2;
@@ -1041,7 +1043,7 @@ export class World {
     sun.position.set(Math.cos(sunAngle) * 32, Math.max(3, elev * 36), 22);
     sun.intensity = 1.65 * Math.min(1, elev * 2.5);
     sun.color.setRGB(1, 0.72 + 0.24 * dayFactor, 0.5 + 0.4 * dayFactor);
-    hemi.intensity = 0.22 + 0.82 * dayFactor;
+    hemi.intensity = 0.08 + 0.96 * dayFactor;
 
     const sky = this._sky;
     if (elev > 0.4) sky.copy(this._skyDay);
@@ -1057,17 +1059,26 @@ export class World {
     const night = 1 - dayFactor;
     this._nightFactor = night;
     const q = QUALITY_PRESETS[this.engine.quality] || QUALITY_PRESETS.medium;
-    if (q.pointLights === 0) hemi.intensity = 0.3 + 0.62 * dayFactor + night * 0.5;
+    if (q.pointLights === 0) hemi.intensity = 0.16 + 0.8 * dayFactor + night * 0.42;
     const activeStore = Math.min(this.storeLights.length, q.pointLights);
     for (let i = 0; i < this.storeLights.length; i++) {
-      this.storeLights[i].intensity = i < activeStore ? 3 + night * 26 : 0;
+      this.storeLights[i].intensity = i < activeStore ? 3 + night * 32 : 0;
     }
     back.intensity = q.pointLights > 0 ? 11 : 0;
     if (annex) annex.intensity = this.expanded && q.pointLights > 0 ? 3 + night * 24 : 0;
-    if (street) street.intensity = q.pointLights > 0 ? night * 30 : 0;
-    if (street2) street2.intensity = q.pointLights > 0 ? night * 30 : 0;
+    if (street) street.intensity = q.pointLights > 0 ? night * 26 : 0;
+    if (street2) street2.intensity = q.pointLights > 0 ? night * 26 : 0;
     for (const w of this.windows) {
-      if (w.material.emissiveIntensity !== undefined) w.material.emissiveIntensity = 0.15 + night * 0.85;
+      if (w.material.emissiveIntensity !== undefined) w.material.emissiveIntensity = 0.12 + night * 1.0;
+    }
+    // Signs pick up a soft glow after dark (emissiveMap = same canvas texture, no extra draw calls)
+    for (const m of this.signMats.values()) {
+      if (!m.emissiveMap) {
+        m.emissiveMap = m.map;
+        m.emissive.setHex(0xffffff);
+        m.needsUpdate = true;
+      }
+      m.emissiveIntensity = 0.0 + night * 0.5;
     }
     this.shadowsDirty = true;
   }
