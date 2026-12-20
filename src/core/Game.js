@@ -20,9 +20,11 @@ import { SaveSystem } from '../save/SaveSystem.js';
 import { UIManager } from '../ui/UIManager.js';
 import { StaffNpc } from '../customers/StaffNpc.js';
 import { staffLook } from '../customers/avatar.js';
+import { ModelLibrary } from '../world/ModelLibrary.js';
 import { PRODUCTS, PRODUCT_MAP } from '../data/products.js';
 
-const SETTINGS_KEY = 'iraqi_supermarket_settings_v1';
+// v2: first-run GPU auto-detect (light profile on integrated GPUs) — drops old saved presets
+const SETTINGS_KEY = 'iraqi_supermarket_settings_v2';
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 export class Game {
@@ -213,12 +215,38 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- settings
+  // Reads the WebGL renderer name so first-run settings can pick a safe profile on
+  // integrated GPUs (keeps the user's laptop cool instead of pinning the iGPU).
+  detectGpu() {
+    try {
+      const gl = this.engine.renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+      this.gpuName = name;
+      if (/intel|uhd|iris|hd graphics|microsoft basic|llvmpipe|swiftshader|software/i.test(name)) return 'low';
+      if (/nvidia|geforce|rtx|gtx|radeon|apple m\d|arc/i.test(name)) return 'high';
+      return 'medium';
+    } catch {
+      this.gpuName = '';
+      return 'medium';
+    }
+  }
+
   loadSettings() {
+    let saved = null;
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
-      if (raw) this.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      if (raw) saved = JSON.parse(raw);
     } catch {
       /* ignore corrupt settings */
+    }
+    const gpu = this.detectGpu();
+    if (saved) {
+      this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    } else if (gpu === 'low') {
+      // First run on a low-end / integrated GPU: light profile (no shadows, 30 fps cap)
+      this.settings = { ...DEFAULT_SETTINGS, quality: 'low', shadows: false, fpsCap: 30, autoRes: true };
+      this._autoLow = true;
     }
     if (!QUALITY_PRESETS[this.settings.quality]) this.settings.quality = 'medium';
   }
@@ -468,6 +496,10 @@ export class Game {
     this.updateHud();
     this.audio.play('chime');
     this.ui.toast('مرحباً بك في متجرك! ادخل من الباب، ثم خذ البضاعة من المخزن وعبّئ الرفوف', 'gold', 6500);
+    if (this._autoLow && !this._autoLowNotified) {
+      this._autoLowNotified = true;
+      this.ui.toast('⚡ كرت الشاشة مدمج — تم تفعيل الوضع الخفيف (جودة منخفضة + حد 30 إطار) لتجنب تسخين الجهاز. غيّره من الإعدادات', 'ok', 8000);
+    }
     this.saveGame(true);
   }
 
@@ -886,6 +918,12 @@ export class Game {
   // ---------------------------------------------------------------- loop
   frame(now) {
     requestAnimationFrame(this._raf);
+    // Hidden tab: do no simulation or render work at all
+    if (document.hidden) {
+      this.lastTime = now;
+      this.lastRenderTime = now;
+      return;
+    }
     // Optional FPS cap: skip whole frames (less CPU/GPU/battery, cooler machine)
     const cap = Number(this.settings.fpsCap ?? 60);
     const minInterval = cap > 0 ? 1000 / cap : 0;
@@ -1113,6 +1151,8 @@ export class Game {
           staff: { worker: g.workerNpc.group.visible, cashier: g.cashierNpc.group.visible },
           traffic: g.world.traffic.length,
           parkedCars: 4,
+          models: { ready: ModelLibrary.ready, food: ModelLibrary.models.size, chars: ModelLibrary.chars.size },
+          gpu: g.gpuName,
           renderScale: g.engine.renderScale,
           calls: g.engine.renderer.info.render.calls,
           tris: g.engine.renderer.info.render.triangles

@@ -130,6 +130,15 @@ const worldInfo = await ev(() => {
 expect('world: 40 instanced storage bins behind one interactable', worldInfo.bins === 40 && worldInfo.binInst && worldInfo.binItem, JSON.stringify(worldInfo));
 expect('street: 2 moving cars + 4 parked car colliders', worldInfo.traffic === 2 && worldInfo.carCols === 4, JSON.stringify(worldInfo));
 expect('doors: backroom service door starts closed', worldInfo.bdoor === false);
+const modelsInfo = await ev(() => {
+  const g = window.__game;
+  const m = window.__dbg.summary().models;
+  const carMesh = g.world.traffic[0]?.mesh;
+  const v = g.productRenderer.visual('water');
+  return { ...m, carMatMap: !!carMesh?.material?.map, carTris: carMesh?.geometry?.attributes?.position?.count || 0, prodMatMap: !!v?.mat?.map, prodVerts: v?.geo?.attributes?.position?.count || 0, fit: v?.fit };
+});
+expect('models: Kenney pack loaded (30 food/car + 10 characters)', modelsInfo.ready === true && modelsInfo.food === 30 && modelsInfo.chars === 10, JSON.stringify(modelsInfo));
+expect('models: cars and products render Kenney meshes with palette textures', modelsInfo.carMatMap && modelsInfo.carTris > 1000 && modelsInfo.prodMatMap && modelsInfo.prodVerts > 100, JSON.stringify(modelsInfo));
 await shot('10-new-game.png');
 // Keep the scripted part deterministic: no natural walk-ins until the dedicated spawn check
 await ev(() => { window.__game.customers.spawnEnabled = false; });
@@ -287,10 +296,10 @@ expect('delivery: boxes cleared', s.deliveries === 0, String(s.deliveries));
 const cust = await ev(() => {
   const c = window.__dbg.spawnCustomer({ list: [{ pid: 'water' }], budget: 50000, name: 'زبون اختبار', type: 'normal' });
   c.speed = 4.5;
-  return { id: c.id, name: c.name, type: c.type, meshes: c.avatar.group.children.length, hasLegs: !!c.avatar.legL, basket: !!c.avatar.basket, cart: !!c.avatar.cart, core: !!c.avatar.core };
+  return { id: c.id, name: c.name, type: c.type, char: c.avatar.char, hasMixer: !!c.avatar.mixer, basket: !!c.avatar.basket, cart: !!c.avatar.cart, children: c.avatar.group.children.length };
 });
 expect('customers: spawned', !!cust.id, JSON.stringify(cust));
-expect('customers: animated avatar (core + arms + accessory)', cust.type === 'normal' && cust.meshes >= 3 && cust.basket && cust.core, JSON.stringify(cust));
+expect('customers: Kenney rigged avatar (GLB + AnimationMixer + basket)', cust.type === 'normal' && !!cust.char && cust.hasMixer && cust.basket, JSON.stringify(cust));
 const family = await ev(() => {
   const c = window.__game.customers.spawn({ type: 'family', list: [{ pid: 'water' }, { pid: 'cola' }], budget: 20000, name: 'عائلة اختبار' });
   c.speed = 0; // hold still for inspection

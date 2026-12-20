@@ -44,6 +44,19 @@ User explicitly opted out of clarifying questions ("لا تسألني أسئلة
 - Ruling: adaptive resolution is disabled automatically while the FPS cap is 30 (low FPS is by design there, not load). Cost: none.
 - Verified: `npm test` 11/11; dev E2E 125 checks; prod smoke; live GitHub Pages redeployed.
 
+## Round 3 — real CC0 models from the internet + laptop-safe first run (user: "البارحة كامت تعلك الحاسبة … حمل موديلات وطبقهن")
+
+- Downloaded 4 CC0 Kenney kits via `scripts/fetch-assets.mjs` (kenney.nl download-link API → `.cache/kenney/`, git-ignored): Food Kit 2.0 (201 GLB), Car Kit 3.1 (51 GLB), Mini Characters 2.0 (rigged 7-bone characters with 30+ clips), Blocky Characters (kept unused). Licences copied to `public/assets/models/licenses/`.
+- `scripts/build-models.mjs` (Node, no deps): parses GLB JSON/BIN, merges every primitive with node world transforms, strips TANGENT, normalises (food: max-dim=1, base y=0; cars: rotate +Z→+X, length 4.3 m, base y=0) and packs **30 models into one `models.bin` (936 KB)** + `models.json`. Copies 10 character GLBs (2.4 MB) + palette textures.
+- `src/world/ModelLibrary.js`: loads pack + palette textures (NearestFilter, sRGB) into BufferGeometries (zero-copy views over one ArrayBuffer) and 10 characters via GLTFLoader (shared palette texture, normScale = 1.72 / nativeHeight). Boot overlay in `index.html` + async `src/main.js` (progress bar, 20 s timeout, procedural fallback on failure).
+- Products: 34 of 40 products now map to Kenney food models (`model:` in `src/data/products.js`); `ProductRenderer` picks model geometry + shared palette material with `fit = SHAPE_HEIGHT[shape]` (instanced, still one draw call per product id); 6 products keep procedural shapes.
+- Cars: 4 parked (hatchback-sports, sedan, suv, van) + 2 moving (taxi, delivery) Kenney models; colliders widened to ±2.1 m × z 3.62–5.88; old box-car geometry kept as fallback.
+- Characters: `avatar.js` rewritten on Kenney Mini Characters — SkeletonUtils clone per instance, AnimationMixer with idle/walk/sprint clips (+holding clips), crossfade 0.18 s, arm-bone override (-1.22 rad) for the trolley push pose, basket mounted at the right side in group space (metres). Pool: 5 men, 4 women, 1 worker (cashier reuses male-b). Fallback box if pack missing. Customer.dispose stops the mixer.
+- Laptop safety: `Game.detectGpu()` reads `WEBGL_debug_renderer_info`; first run on integrated/software GPU (Intel/Iris/UHD/HD Graphics/SwiftShader…) auto-selects light profile (quality low, shadows off, fpsCap 30, adaptive res) + one-time toast; settings key bumped to v2 so old saved presets are re-detected; GPU name shown in Settings; `frame()` returns immediately while `document.hidden`.
+- Ruling: used Kenney Mini Characters (human rigs with faces) over the in-house vertex-coloured boxes — 2 draw calls per character, 10 shared GLBs; cost if wrong: more GPU skinning on old iGPUs, mitigated by low profile (no shadows, 30 fps cap, adaptive res 0.6–1.0).
+- Ruling: Kenney food models for 34 products, procedural for 6 without a good match (tissue, garbage_bags, light_bulb, sponge, hangers, fan). Cost if wrong: style mix between modelled + procedural items on the same shelf.
+- Verified: `npm test` 11/11; dev QA **127/127**; build 800.93 kB (210.71 kB gzip), dist 4.3 MB; prod smoke **12/12** locally and live; gh-pages redeployed.
+
 ## Known gaps (see docs/QA_REPORT.md)
 
 - Real-GPU 60 FPS and audio listening were not measured (headless software WebGL ~3 FPS is not a benchmark; the 1024×576 low-quality probe measured ~3 fps in SwiftShader).

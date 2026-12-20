@@ -54,6 +54,13 @@ const st = await page.evaluate(() => {
   return { mode: g.mode, bal: g.economy.balance, calls: g.engine.renderer.info.render.calls, tris: g.engine.renderer.info.render.triangles, colliders: g.world.colliders.boxes.length, interactables: g.world.interactables.length, shelves: g.world.shelves.list().length };
 });
 expect('prod: new game starts', st.mode === 'playing' && st.bal === 500000, JSON.stringify(st));
+const mInfo = await page.evaluate(() => {
+  const g = window.__game;
+  const s = window.__dbg.summary();
+  return { models: s.models, gpu: s.gpu, loaderGone: !document.getElementById('boot-loader'), quality: g.settings.quality, shadows: g.settings.shadows, fpsCap: g.settings.fpsCap };
+});
+expect('prod: Kenney model pack loaded (30 food/car + 10 characters) and loader removed', mInfo.models.ready === true && mInfo.models.food === 30 && mInfo.models.chars === 10 && mInfo.loaderGone, JSON.stringify(mInfo));
+console.log('gpu/profile:', JSON.stringify({ gpu: String(mInfo.gpu).slice(0, 60), quality: mInfo.quality, shadows: mInfo.shadows, fpsCap: mInfo.fpsCap }));
 expect('prod: interactables wired (bins atlas + 2 doors + register + pc + panels + 4 shelves)', st.interactables === 10, `interactables ${st.interactables}`);
 console.log('render stats (medium default, 1280x720 spawn):', JSON.stringify({ calls: st.calls, tris: st.tris }));
 

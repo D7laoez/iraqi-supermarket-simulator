@@ -18,7 +18,7 @@
     {
       "name": "menu: canvas rendered",
       "ok": true,
-      "detail": "draw calls 124"
+      "detail": "draw calls 81"
     },
     {
       "name": "new game: playing",
@@ -33,7 +33,7 @@
     {
       "name": "new game: day 1 at 8:00",
       "ok": true,
-      "detail": "day 1 min 480.17499999999984"
+      "detail": "day 1 min 480.47499999999957"
     },
     {
       "name": "new game: hud visible",
@@ -61,9 +61,19 @@
       "detail": ""
     },
     {
+      "name": "models: Kenney pack loaded (30 food/car + 10 characters)",
+      "ok": true,
+      "detail": "{\"ready\":true,\"food\":30,\"chars\":10,\"carMatMap\":true,\"carTris\":3250,\"prodMatMap\":true,\"prodVerts\":192,\"fit\":0.27}"
+    },
+    {
+      "name": "models: cars and products render Kenney meshes with palette textures",
+      "ok": true,
+      "detail": "{\"ready\":true,\"food\":30,\"chars\":10,\"carMatMap\":true,\"carTris\":3250,\"prodMatMap\":true,\"prodVerts\":192,\"fit\":0.27}"
+    },
+    {
       "name": "movement: W walks forward",
       "ok": true,
-      "detail": "z 5.40 -> 1.60"
+      "detail": "z 5.40 -> 1.32"
     },
     {
       "name": "collision: left wall stops player",
@@ -73,7 +83,7 @@
     {
       "name": "movement: shift run is faster",
       "ok": true,
-      "detail": "moved 5.69m in 1.0s"
+      "detail": "moved 4.58m in 1.0s"
     },
     {
       "name": "debug facade present",
@@ -123,7 +133,7 @@
     {
       "name": "back door: player walks through into the backroom",
       "ok": true,
-      "detail": "z=-16.61"
+      "detail": "z=-16.73"
     },
     {
       "name": "back door: prompt to close from inside",
@@ -273,17 +283,17 @@
     {
       "name": "customers: spawned",
       "ok": true,
-      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"meshes\":3,\"hasLegs\":false,\"basket\":true,\"cart\":false,\"core\":true}"
+      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"char\":\"character-female-b\",\"hasMixer\":true,\"basket\":true,\"cart\":false,\"children\":2}"
     },
     {
-      "name": "customers: animated avatar (core + arms + accessory)",
+      "name": "customers: Kenney rigged avatar (GLB + AnimationMixer + basket)",
       "ok": true,
-      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"meshes\":3,\"hasLegs\":false,\"basket\":true,\"cart\":false,\"core\":true}"
+      "detail": "{\"id\":1,\"name\":\"زبون اختبار\",\"type\":\"normal\",\"char\":\"character-female-b\",\"hasMixer\":true,\"basket\":true,\"cart\":false,\"children\":2}"
     },
     {
       "name": "customers: family shopper pushes a trolley",
       "ok": true,
-      "detail": "{\"id\":2,\"type\":\"family\",\"cart\":true,\"kids\":4}"
+      "detail": "{\"id\":2,\"type\":\"family\",\"cart\":true,\"kids\":2}"
     },
     {
       "name": "customers: walked to register",
@@ -518,7 +528,7 @@
     {
       "name": "lighting: evening turns sun off and interior lights on",
       "ok": true,
-      "detail": "{\"sun\":0,\"store\":[29,29,0,0],\"night\":1}"
+      "detail": "{\"sun\":0,\"store\":[35,35,0,0],\"night\":1}"
     },
     {
       "name": "reload: back at menu",
@@ -548,12 +558,12 @@
     {
       "name": "continue: storage restored",
       "ok": true,
-      "detail": "{\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":6,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6} vs {\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":6,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6}"
+      "detail": "{\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6} vs {\"bread\":26,\"cheese\":6,\"chips\":14,\"coffee\":6,\"eggs\":6,\"energy\":6,\"flour\":6,\"lentils\":6,\"milk\":6,\"oil\":6,\"rice\":6,\"soda_can\":6,\"sugar\":6,\"tea\":2,\"tomato_paste\":6,\"tuna\":6,\"yogurt_drink\":6}"
     },
     {
       "name": "continue: shelf slots restored",
       "ok": true,
-      "detail": "[{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":4},{\"pid\":\"cola\",\"count\":1},{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":3},{\"pid\":\"orange_soda\",\"count\":4},{\"pid\":\"orange_soda\",\"count\":2},{\"pid\":\"juice\",\"count\":4},{\"pid\":\"juice\",\"count\":2},{\"pid\":\"laban\",\"count\":4},{\"pid\":\"laban\",\"count\":2},null,null,null,null,null,null,null,null,null,null,null,null,null]"
+      "detail": "[{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":4},{\"pid\":\"cola\",\"count\":1},{\"pid\":\"water\",\"count\":4},{\"pid\":\"water\",\"count\":3},{\"pid\":\"orange_soda\",\"count\":4},{\"pid\":\"orange_soda\",\"count\":2},{\"pid\":\"juice\",\"count\":4},{\"pid\":\"juice\",\"count\":2},{\"pid\":\"laban\",\"count\":4},{\"pid\":\"laban\",\"count\":2},{\"pid\":\"tea\",\"count\":4},null,null,null,null,null,null,null,null,null,null,null,null]"
     },
     {
       "name": "continue: upgraded shelves rebuilt",
@@ -629,11 +639,11 @@
   "consoleErrors": [],
   "pageErrors": [],
   "renderInfo": {
-    "frame": 52,
-    "calls": 43,
-    "triangles": 5942,
+    "frame": 48,
+    "calls": 48,
+    "triangles": 7649,
     "points": 0,
     "lines": 6
   },
-  "headlessFps": 4
+  "headlessFps": 5
 }

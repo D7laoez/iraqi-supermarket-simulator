@@ -6,10 +6,32 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E" />
     <title>محاكي السوبرماركت العراقي 3D</title>
+    <style>
+      #boot-loader {
+        position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(1200px 600px at 50% 20%, #16302a 0%, #0a0f14 60%, #06090c 100%);
+        color: #f4efe3; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; transition: opacity .45s ease;
+      }
+      #boot-loader.done { opacity: 0; pointer-events: none; }
+      .boot-box { text-align: center; padding: 24px; }
+      .boot-logo { font-size: 54px; line-height: 1; margin-bottom: 10px; }
+      .boot-title { font-size: 26px; font-weight: 800; color: #ffd97a; letter-spacing: .3px; }
+      .boot-track { width: min(320px, 70vw); height: 8px; background: rgba(255,255,255,.12); border-radius: 99px; margin: 18px auto 10px; overflow: hidden; }
+      #boot-bar { width: 5%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2e9e6b, #ffd97a); transition: width .25s ease; }
+      #boot-note { font-size: 14px; color: #b9c2cb; }
+    </style>
   </head>
   <body>
     <div id="game-root"></div>
     <div id="ui-root" dir="rtl"></div>
+    <div id="boot-loader" dir="rtl" role="status" aria-live="polite">
+      <div class="boot-box">
+        <div class="boot-logo">🛒</div>
+        <div class="boot-title">محاكي السوبرماركت العراقي 3D</div>
+        <div class="boot-track"><div id="boot-bar"></div></div>
+        <div id="boot-note">جاري تحميل النماذج ثلاثية الأبعاد…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

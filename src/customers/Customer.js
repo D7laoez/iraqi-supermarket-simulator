@@ -178,6 +178,11 @@ export class Customer {
 
   dispose() {
     this._removed = true;
+    try {
+      this.avatar?.mixer?.stopAllAction();
+    } catch {
+      /* ignore */
+    }
     this.manager.world.scene.remove(this.visual);
   }
 }

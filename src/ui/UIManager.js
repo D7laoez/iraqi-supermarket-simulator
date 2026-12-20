@@ -701,6 +701,9 @@ export class UIManager {
           <div class="switch ${s.autoRes ? 'on' : ''}" data-action="toggle-autores" role="button" aria-label="تبديل الدقة المتكيفة"></div>
         </div>
         <div class="set-row">
+          <div><div class="set-label">كرت الشاشة المكتشف</div><div class="set-desc">${g.gpuName ? String(g.gpuName).slice(0, 90) : 'غير معروف'} — إن كان مدمجاً (Intel) فأبقِ الجودة منخفضة والظلال مغلقة</div></div>
+        </div>
+        <div class="set-row">
           <div><div class="set-label">حساسية الماوس</div><div class="set-desc">سرعة دوران الكاميرا</div></div>
           <div style="display:flex;align-items:center;gap:10px">
             <input type="range" min="0.3" max="2.5" step="0.1" value="${s.sensitivity}" data-set="sensitivity" />

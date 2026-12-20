@@ -13,7 +13,7 @@
     {
       "name": "prod: hashed JS bundle referenced",
       "ok": true,
-      "detail": "https://d7laoez.github.io/iraqi-supermarket-simulator/assets/index-CHrftFHF.js"
+      "detail": "https://d7laoez.github.io/iraqi-supermarket-simulator/assets/index-oVlefdzk.js"
     },
     {
       "name": "prod: no page errors at boot",
@@ -26,6 +26,11 @@
       "detail": "{\"mode\":\"playing\",\"bal\":500000,\"calls\":76,\"tris\":3418,\"colliders\":43,\"interactables\":10,\"shelves\":4}"
     },
     {
+      "name": "prod: Kenney model pack loaded (30 food/car + 10 characters) and loader removed",
+      "ok": true,
+      "detail": "{\"models\":{\"ready\":true,\"food\":30,\"chars\":10},\"gpu\":\"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\",\"loaderGone\":true,\"quality\":\"low\",\"shadows\":false,\"fpsCap\":30}"
+    },
+    {
       "name": "prod: interactables wired (bins atlas + 2 doors + register + pc + panels + 4 shelves)",
       "ok": true,
       "detail": "interactables 10"
@@ -33,7 +38,7 @@
     {
       "name": "prod: no geometry/shelf leak across new games",
       "ok": true,
-      "detail": "[{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4},{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4},{\"geo\":88,\"tex\":27,\"children\":92,\"shelves\":4}]"
+      "detail": "[{\"geo\":85,\"tex\":26,\"children\":92,\"shelves\":4},{\"geo\":85,\"tex\":26,\"children\":92,\"shelves\":4},{\"geo\":85,\"tex\":26,\"children\":92,\"shelves\":4}]"
     },
     {
       "name": "prod: interaction works (E toggles door)",
@@ -58,20 +63,20 @@
   ],
   "mem": [
     {
-      "geo": 88,
-      "tex": 27,
+      "geo": 85,
+      "tex": 26,
       "children": 92,
       "shelves": 4
     },
     {
-      "geo": 88,
-      "tex": 27,
+      "geo": 85,
+      "tex": 26,
       "children": 92,
       "shelves": 4
     },
     {
-      "geo": 88,
-      "tex": 27,
+      "geo": 85,
+      "tex": 26,
       "children": 92,
       "shelves": 4
     }

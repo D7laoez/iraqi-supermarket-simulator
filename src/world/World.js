@@ -10,6 +10,7 @@ import {
 } from './textures.js';
 import { ShelfManager } from '../inventory/ShelfManager.js';
 import { mergeColored, B, C, carMaterial, propMaterial } from './geoUtil.js';
+import { ModelLibrary } from './ModelLibrary.js';
 
 const STORE = { minX: -9, maxX: 9, minZ: -12, maxZ: 0, h: 3.4 };
 const BACK = { minX: -4, maxX: 4, minZ: -18, maxZ: -12, h: 3.0 };
@@ -847,30 +848,42 @@ export class World {
 
   _buildCars() {
     // Parked cars along the kerb, centred in the 4.8 m bays (centre bay left empty for the crossing)
-    const parked = [[-7.2, '#c9b28a'], [7.2, '#1f3d5c'], [12.0, '#d8d8d8'], [-12.0, '#7a1f1f']];
-    for (const [x, color] of parked) {
-      const mesh = new THREE.Mesh(this._carGeometry(color), carMaterial);
+    const parked = [[-7.2, 'hatchback-sports'], [7.2, 'sedan'], [12.0, 'suv'], [-12.0, 'van']];
+    for (const [x, model] of parked) {
+      const mesh = this._makeCar(model, '#d8d8d8');
       mesh.position.set(x, 0, 4.75);
-      mesh.rotation.y = Math.PI;
-      mesh.castShadow = true;
+      mesh.rotation.y = Math.PI; // model front is +X; parked cars face -X
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       this.scene.add(mesh);
-      this.colliders.add(x - 1.9, x + 1.9, 3.92, 5.58, 'car');
+      this.colliders.add(x - 2.1, x + 2.1, 3.62, 5.88, 'car');
     }
     // Moving traffic: near lane (z 8) travels -X, far lane (z 12) travels +X
     const lanes = [
-      { z: 8.0, dir: -1, speed: 8.5, offset: 10, color: '#9aa0a6' },
-      { z: 12.0, dir: 1, speed: 7.2, offset: 36, color: '#2e4d3a' }
+      { z: 8.0, dir: -1, speed: 8.5, offset: 10, model: 'taxi', color: '#d8b53a' },
+      { z: 12.0, dir: 1, speed: 7.2, offset: 36, model: 'delivery', color: '#2e4d3a' }
     ];
     for (const ln of lanes) {
-      const mesh = new THREE.Mesh(this._carGeometry(ln.color), carMaterial);
+      const mesh = this._makeCar(ln.model, ln.color);
       mesh.position.set(0, 0, ln.z);
       mesh.rotation.y = ln.dir < 0 ? Math.PI : 0;
       mesh.castShadow = false;
       this.scene.add(mesh);
       this.traffic.push({ mesh, ...ln, t: ln.offset });
     }
+  }
+
+  // Kenney Car Kit model when the pack is loaded, otherwise the procedural box car.
+  _makeCar(model, fallbackColor) {
+    const entry = ModelLibrary.car(model);
+    if (entry) {
+      const mesh = new THREE.Mesh(entry.geometry, ModelLibrary.carMat);
+      mesh.castShadow = true;
+      return mesh;
+    }
+    const mesh = new THREE.Mesh(this._carGeometry(fallbackColor), carMaterial);
+    mesh.castShadow = true;
+    return mesh;
   }
 
   // ---------------------------------------------------------------- shelves

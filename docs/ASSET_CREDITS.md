@@ -8,9 +8,21 @@
 |---|---|---|---|
 | Cairo (Arabic + Latin subsets, variable weight 400–800) | `public/assets/fonts/Cairo-Arabic.woff2`, `public/assets/fonts/Cairo-Latin.woff2` | Google Fonts — https://fonts.google.com/specimen/Cairo (المصمم: Mohamed Gaber) | SIL Open Font License 1.1 (OFL) — الاستخدام التجاري والتضمين مسموحان |
 
-## المجسمات ثلاثية الأبعاد (3D Models)
+## نماذج ثلاثية الأبعاد خارجية — CC0 (Kenney.nl)
 
-لا توجد ملفات مجسمات خارجية. جميع المجسمات (المتجر، الرفوف، الثلاجات، المنتجات الأربعون، الكاشير، صناديق المخزن، الأفاتار، الشارع) مبنية برمجياً باستخدام Three.js (`BoxGeometry`, `CylinderGeometry`, `SphereGeometry`, `CapsuleGeometry`, `IcosahedronGeometry`) داخل:
+| الحزمة | المصدر | الترخيص | الاستخدام في اللعبة | الملفات داخل المشروع |
+|---|---|---|---|---|
+| Food Kit 2.0 | https://kenney.nl/assets/food-kit | CC0 1.0 (Creative Commons Zero) | 24 مجسماً للمنتجات: عبوات ماء/كولا/عصير/لبن/زيت، معلبات، خبز، بيض، جبن، حلويات، أوانٍ (انظر `model:` في `src/data/products.js`) | `public/assets/models/models.bin` (مفاتيح `food/*`) + `food-colormap.png` |
+| Car Kit 3.1 | https://kenney.nl/assets/car-kit | CC0 1.0 | 6 سيارات: `sedan`, `hatchback-sports`, `suv`, `van`, `taxi`, `delivery` (4 واقفة + 2 متحركتان) | `models.bin` (مفاتيح `car/*`) + `car-colormap.png` |
+| Mini Characters 2.0 | https://kenney.nl/assets/mini-characters | CC0 1.0 | 10 شخصيات بهياكل عظمية وحركات (idle, walk, sprint, holding, emote…) للزبائن والعامل والكاشير | `public/assets/models/characters/*.glb` + `characters/Textures/colormap.png` |
+
+- نُسخ تراخيص Kenney الأصلية محفوظة في `public/assets/models/licenses/kenney-{food-kit,car-kit,mini-characters}-License.txt`.
+- النماذج المجمّعة (`models.bin`, 936 KB) نتجت عن دمج شبكات كل مجسم وتطبيعها (أكبر بُعد = 1، القاعدة على y=0، إزالة TANGENT) عبر `scripts/build-models.mjs`؛ التنزيل الأصلي عبر `scripts/fetch-assets.mjs` (يُخزَّن في `.cache/` غير المرفوع).
+- النماذج تُجمَّع للعرض بـ InstancedMesh لكل منتج (نفس عدد نداءات الرسم السابقة) وبمواد لوحة ألوان مشتركة (texture واحدة لكل حزمة، NearestFilter).
+
+## المجسمات ثلاثية الأبعاد المولّدة برمجياً (3D Models)
+
+ما عدا نماذج Kenney المذكورة أعلاه، جميع المجسمات الأخرى (المتجر، الرفوف، الثلاجات، المنتجات بلا نموذج Kenney، الكاشير، صناديق المخزن، السلة والعربة، الشارع، الأبواب) مبنية برمجياً باستخدام Three.js (`BoxGeometry`, `CylinderGeometry`, `SphereGeometry`, `CapsuleGeometry`, `IcosahedronGeometry`) داخل:
 
 - `src/world/World.js` (المتجر، المخزن، الملحق، الشارع، السيارات، المباني المجاورة، الأبواب)
 - `src/world/geoUtil.js` (دمج هندسة ملوّنة بـVertex Colors: الشخصيات والسيارات والأبواب)
